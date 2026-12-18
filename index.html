@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#EA580C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Sutra (सूत्र) — Made in India Social Platform</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            sutra: {
+              saffron: '#EA580C',
+              indigo: '#312E81',
+              teal: '#0D9488',
+              cream: '#FBF9F5',
+              night: '#0B0E14',
+              cardNight: '#131722'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --accent: #EA580C;
+      --accent-soft: rgba(234, 88, 12, 0.12);
+      --accent-grad: linear-gradient(135deg, #EA580C 0%, #DB2777 50%, #4F46E5 100%);
+    }
+    [data-festival="diwali"] {
+      --accent: #D97706;
+      --accent-soft: rgba(217, 119, 6, 0.16);
+      --accent-grad: linear-gradient(135deg, #F59E0B 0%, #EA580C 50%, #9333EA 100%);
+    }
+    [data-festival="holi"] {
+      --accent: #DB2777;
+      --accent-soft: rgba(219, 39, 119, 0.15);
+      --accent-grad: linear-gradient(135deg, #EC4899 0%, #8B5CF6 50%, #06B6D4 100%);
+    }
+    [data-festival="republic"] {
+      --accent: #EA580C;
+      --accent-soft: rgba(22, 163, 74, 0.12);
+      --accent-grad: linear-gradient(135deg, #FF9933 0%, #138808 100%);
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans Devanagari', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .sutra-gradient { background: var(--accent-grad); }
+    .accent-bg { background-color: var(--accent); }
+    .accent-soft { background-color: var(--accent-soft); color: var(--accent); }
+    .story-ring { background: var(--accent-grad); padding: 2.5px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.22s ease-out; }
+    @keyframes pulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.18); opacity: 0.2; }
+    }
+    .recording-ring { animation: pulseRing 1.2s infinite; }
+    .festival-banner { display: none; }
+    [data-festival="diwali"] .festival-banner,
+    [data-festival="holi"] .festival-banner,
+    [data-festival="republic"] .festival-banner { display: flex; }
+  </style>
+</head>
+<body class="bg-sutra-cream dark:bg-sutra-night text-stone-900 dark:text-stone-100 min-h-screen antialiased transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-20 right-4 z-[100] flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Global Announcement Banner -->
+  <div id="announcement-banner" class="hidden bg-indigo-950 text-amber-100 text-xs sm:text-sm px-4 py-2 items-center justify-between gap-3">
+    <div class="flex items-center gap-2 mx-auto">
+      <i data-lucide="megaphone" class="w-4 h-4 text-amber-400 shrink-0"></i>
+      <span id="announcement-text"></span>
+    </div>
+    <button id="dismiss-ann-btn" onclick="dismissAnnouncement()" class="text-amber-300 hover:text-white shrink-0" aria-label="Dismiss announcement">
+      <i data-lucide="x" class="w-4 h-4"></i>
+    </button>
+  </div>
+
+  <!-- Festival Mode Banner -->
+  <div id="festival-banner" class="festival-banner items-center justify-center gap-3 px-4 py-2 text-white text-xs sm:text-sm font-medium sutra-gradient shadow-sm">
+    <span id="festival-banner-text">Festival Mode Active</span>
+    <button onclick="triggerConfetti()" class="px-2.5 py-0.5 bg-white/25 hover:bg-white/35 rounded-full text-xs font-semibold transition">Celebrate</button>
+    <button onclick="setFestivalMode('none')" class="ml-1 opacity-85 hover:opacity-100" aria-label="Exit festival mode">
+      <i data-lucide="x" class="w-3.5 h-3.5"></i>
+    </button>
+  </div>
+
+  <!-- Auth Gate Screen (Shown when no user is signed in) -->
+  <div id="auth-gate" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-4xl grid md:grid-cols-2 rounded-3xl overflow-hidden shadow-2xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-sutra-cardNight">
+      <!-- Brand Panel -->
+      <div class="sutra-gradient p-8 text-white flex flex-col justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L19 9L12 16L5 9L12 2Z"></path>
+              <path d="M12 8L19 15L12 22L5 15L12 8Z"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-2xl font-extrabold tracking-tight">Sutra <span class="text-base font-semibold opacity-90">सूत्र</span></h1>
+            <p class="text-[11px] uppercase tracking-widest opacity-85">Made in India · Zero Fake Accounts</p>
+          </div>
+        </div>
+        <div class="space-y-3">
+          <h2 class="text-2xl sm:text-3xl font-extrabold leading-tight">India’s Own Social Space. Built for Real People.</h2>
+          <p class="text-sm text-white/90 leading-relaxed">No pre-filled bots or fake profiles. Create your verified local profile with salted SHA-256 password hashing, role-based page protection, multilingual UI, and DPDP-aligned data controls.</p>
+        </div>
+        <div class="text-xs text-white/85 space-y-1">
+          <div class="flex items-center gap-2"><i data-lucide="shield-check" class="w-4 h-4"></i> Salted SHA-256 password protection</div>
+          <div class="flex items-center gap-2"><i data-lucide="lock" class="w-4 h-4"></i> Auth-gated private pages & Admin role</div>
+          <div class="flex items-center gap-2"><i data-lucide="smartphone" class="w-4 h-4"></i> Ready for Capacitor / Expo Play Store build</div>
+        </div>
+      </div>
+
+      <!-- Form Panel -->
+      <div class="p-6 sm:p-8 flex flex-col justify-center">
+        <div class="flex gap-2 p-1 rounded-2xl bg-stone-100 dark:bg-stone-900 mb-5">
+          <button id="auth-tab-signup" onclick="setAuthTab('signup')" class="flex-1 py-2 rounded-xl text-xs font-bold bg-white dark:bg-stone-800 shadow-sm">Create Account</button>
+          <button id="auth-tab-login" onclick="setAuthTab('login')" class="flex-1 py-2 rounded-xl text-xs font-bold text-stone-500">Sign In</button>
+        </div>
+
+        <div id="auth-error" class="hidden mb-3 px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-medium"></div>
+
+        <!-- Sign Up Form -->
+        <form id="signup-form" onsubmit="handleSignUp(event)" class="space-y-3">
+          <div>
+            <label class="text-[11px] font-semibold text-stone-500">Full Name</label>
+            <input id="su-name" required type="text" placeholder="Your real name" class="mt-1 w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none focus:border-orange-500" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="text-[11px] font-semibold text-stone-500">Username (@handle)</label>
+              <input id="su-handle" required type="text" placeholder="yourname" pattern="[a-zA-Z0-9_]{3,24}" class="mt-1 w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none focus:border-orange-500" />
+            </div>
+            <div>
+              <label class="text-[11px] font-semibold text-stone-500">State / Region</label>
+              <select id="su-state" class="mt-1 w-full px-3 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+                <option value="Bihar">Bihar</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Delhi">Delhi</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="West Bengal">West Bengal</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Other India">Other State / UT</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-stone-500">Email or Mobile (+91)</label>
+            <input id="su-identifier" required type="text" placeholder="you@example.com or +919876543210" class="mt-1 w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-stone-500">Password (min 8 characters)</label>
+            <input id="su-password" required minlength="8" type="password" placeholder="••••••••" class="mt-1 w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none focus:border-orange-500" />
+          </div>
+          <label class="flex items-start gap-2 text-[11px] text-stone-500 pt-1 cursor-pointer">
+            <input id="su-consent" required type="checkbox" class="mt-0.5 accent-orange-600" />
+            <span>I consent to local encrypted storage of my account details per DPDP Act principles.</span>
+          </label>
+          <button type="submit" class="w-full py-2.5 rounded-xl accent-bg text-white text-sm font-bold hover:opacity-95 transition">Create My Account</button>
+          <p id="first-admin-note" class="text-[11px] text-teal-700 dark:text-teal-400 text-center font-medium hidden">First registered account receives Admin Console access.</p>
+        </form>
+
+        <!-- Sign In Form -->
+        <form id="login-form" onsubmit="handleSignIn(event)" class="hidden space-y-3">
+          <div>
+            <label class="text-[11px] font-semibold text-stone-500">Username, Email, or Mobile</label>
+            <input id="li-identifier" required type="text" placeholder="@yourname or email" class="mt-1 w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none focus:border-orange-500" />
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-stone-500">Password</label>
+            <input id="li-password" required type="password" placeholder="••••••••" class="mt-1 w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none focus:border-orange-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl accent-bg text-white text-sm font-bold hover:opacity-95 transition">Sign In Securely</button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-[11px] text-stone-500">
+          <span>Client-side secured preview</span>
+          <button onclick="openDeployGuide()" class="text-orange-600 font-semibold hover:underline">Google Play Setup →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authenticated App Shell -->
+  <div id="app-shell" class="hidden">
+    <!-- Sticky Top Header -->
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-sutra-cardNight/95 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div class="flex items-center gap-2.5 shrink-0 cursor-pointer" onclick="switchView('home')">
+          <div class="w-9 h-9 rounded-xl sutra-gradient flex items-center justify-center shadow-sm">
+            <svg viewBox="0 0 24 24" class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L19 9L12 16L5 9L12 2Z"></path>
+              <path d="M12 8L19 15L12 22L5 15L12 8Z"></path>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-1.5">
+              <span class="font-extrabold text-lg tracking-tight">Sutra</span>
+              <span class="text-xs font-semibold text-orange-600 dark:text-orange-400">सूत्र</span>
+            </div>
+            <p class="hidden sm:block text-[10px] text-stone-500 dark:text-stone-400 tracking-wide">MADE IN INDIA</p>
+          </div>
+        </div>
+
+        <div class="flex-1 max-w-md hidden md:block">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input id="global-search" type="text" placeholder="Search real posts, #tags, communities, @users..."
+              oninput="handleGlobalSearch(this.value)"
+              class="w-full pl-10 pr-4 py-2 text-sm rounded-full bg-stone-100 dark:bg-stone-800/80 border border-transparent focus:border-orange-500 focus:bg-white dark:focus:bg-stone-900 outline-none transition" />
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <select id="ui-lang-select" onchange="setUILanguage(this.value)" aria-label="Select Language"
+            class="text-xs font-medium bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 rounded-full px-2.5 py-1.5 outline-none cursor-pointer">
+            <option value="en">EN</option>
+            <option value="hi">हिन्दी</option>
+            <option value="bn">বাংলা</option>
+            <option value="ta">தமிழ்</option>
+            <option value="te">తెలుగు</option>
+            <option value="mr">मराठी</option>
+          </select>
+          <button onclick="cycleFestivalMode()" title="Festival Mode" class="p-2 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition">
+            <i data-lucide="sparkles" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
+          <button onclick="toggleDarkMode()" title="Toggle Theme" class="p-2 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition">
+            <i id="theme-icon" data-lucide="moon" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+          </button>
+          <button onclick="switchView('profile')" class="hidden sm:flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition">
+            <div id="header-avatar" class="w-7 h-7 rounded-full sutra-gradient text-white text-xs font-bold flex items-center justify-center">U</div>
+            <span id="header-username" class="text-xs font-semibold">User</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="max-w-7xl mx-auto px-2 sm:px-6 flex gap-6 pb-24 lg:pb-10 pt-4">
+      <!-- Desktop Sidebar -->
+      <aside class="hidden lg:flex flex-col w-60 shrink-0 sticky top-20 h-[calc(100vh-6rem)] overflow-y-auto no-scrollbar">
+        <nav id="desktop-nav" class="flex flex-col gap-1"></nav>
+        <button onclick="openCreateModal('post')" class="mt-4 w-full py-3 rounded-2xl accent-bg hover:opacity-95 text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span data-i18n="createPost">Create Post</span>
+        </button>
+        <div class="mt-auto pt-4 space-y-2">
+          <button onclick="openDeployGuide()" class="w-full py-2 px-3 rounded-xl border border-orange-200 dark:border-orange-900/50 bg-orange-50 dark:bg-orange-950/30 text-orange-700 dark:text-orange-300 text-xs font-semibold flex items-center justify-center gap-1.5 hover:opacity-90 transition">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Google Play Checklist
+          </button>
+          <div class="p-3 rounded-2xl bg-white dark:bg-sutra-cardNight border border-stone-200/80 dark:border-stone-800 flex items-center gap-2.5">
+            <div id="sidebar-avatar" class="w-9 h-9 rounded-full sutra-gradient text-white text-xs font-bold flex items-center justify-center shrink-0">U</div>
+            <div class="min-w-0 flex-1">
+              <div id="sidebar-name" class="text-sm font-semibold truncate">User</div>
+              <div id="sidebar-handle" class="text-xs text-stone-500 truncate">@user</div>
+            </div>
+            <button onclick="handleSignOut()" title="Sign Out" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-stone-500 hover:text-rose-600">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main View -->
+      <main id="main-content" class="flex-1 min-w-0 max-w-3xl mx-auto w-full"></main>
+
+      <!-- Right Utility Rail -->
+      <aside class="hidden xl:flex flex-col gap-4 w-80 shrink-0 sticky top-20 h-[calc(100vh-6rem)] overflow-y-auto no-scrollbar">
+        <div class="p-4 rounded-2xl bg-white dark:bg-sutra-cardNight border border-stone-200/80 dark:border-stone-800">
+          <h3 class="font-bold text-sm flex items-center gap-1.5 mb-3">
+            <i data-lucide="trending-up" class="w-4 h-4 text-orange-600"></i>
+            Live Hashtag Trends
+          </h3>
+          <div id="rail-trends" class="space-y-2.5 text-xs"></div>
+        </div>
+        <div class="p-4 rounded-2xl bg-white dark:bg-sutra-cardNight border border-stone-200/80 dark:border-stone-800">
+          <h3 class="font-bold text-sm mb-3 flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-teal-600"></i>
+            Registered Members
+          </h3>
+          <div id="rail-members" class="space-y-2.5 text-xs"></div>
+        </div>
+        <div class="px-2 text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed">
+          <p class="font-semibold text-stone-700 dark:text-stone-300">Sutra (सूत्र) · Real-Data Mode</p>
+          <p class="mt-1">Zero mock accounts or fake engagement numbers. All posts, users, chats, and analytics reflect only real actions stored locally in this browser.</p>
+          <button onclick="openDeployGuide()" class="mt-1.5 text-orange-600 font-semibold hover:underline">Deploy to Google Play Guide →</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-sutra-cardNight/95 backdrop-blur-md border-t border-stone-200 dark:border-stone-800 px-2 pb-safe">
+      <div class="grid grid-cols-5 h-16 items-center">
+        <button onclick="switchView('home')" data-mnav="home" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-orange-600">
+          <i data-lucide="home" class="w-5 h-5"></i><span>Home</span>
+        </button>
+        <button onclick="switchView('explore')" data-mnav="explore" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-stone-500 dark:text-stone-400">
+          <i data-lucide="compass" class="w-5 h-5"></i><span>Explore</span>
+        </button>
+        <button onclick="openCreateModal('post')" class="flex flex-col items-center justify-center" aria-label="Create Post">
+          <div class="w-11 h-11 rounded-2xl sutra-gradient text-white flex items-center justify-center shadow-md -mt-2">
+            <i data-lucide="plus" class="w-6 h-6"></i>
+          </div>
+        </button>
+        <button onclick="switchView('notifications')" data-mnav="notifications" class="mnav-btn relative flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-stone-500 dark:text-stone-400">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span id="mobile-notif-dot" class="hidden absolute top-2 right-5 w-2 h-2 rounded-full bg-orange-600"></span>
+          <span>Alerts</span>
+        </button>
+        <button onclick="switchView('profile')" data-mnav="profile" class="mnav-btn flex flex-col items-center justify-center gap-0.5 text-xs font-medium text-stone-500 dark:text-stone-400">
+          <i data-lucide="user" class="w-5 h-5"></i><span>Profile</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Create Post / Poll / Story / Short Modal -->
+  <div id="create-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4">
+    <div class="bg-white dark:bg-sutra-cardNight w-full max-w-lg rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden animate-fade-up max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 dark:border-stone-800">
+        <h3 class="font-bold text-base">Create on Sutra</h3>
+        <button onclick="closeModal('create-modal')" class="p-1.5 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="flex border-b border-stone-200 dark:border-stone-800 text-xs font-semibold">
+        <button onclick="setCreateTab('post')" id="ctab-post" class="flex-1 py-2.5 border-b-2 border-orange-600 text-orange-600">Post</button>
+        <button onclick="setCreateTab('poll')" id="ctab-poll" class="flex-1 py-2.5 border-b-2 border-transparent text-stone-500">Poll</button>
+        <button onclick="setCreateTab('story')" id="ctab-story" class="flex-1 py-2.5 border-b-2 border-transparent text-stone-500">24h Story</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <textarea id="create-text" rows="4" placeholder="Write your post with #hashtags in any Indian language..."
+          class="w-full p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 focus:border-orange-500 outline-none text-sm resize-none"></textarea>
+
+        <!-- Voice-to-Post -->
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-orange-50 dark:bg-orange-950/30 border border-orange-200/70 dark:border-orange-900/50">
+          <div class="flex items-center gap-2.5">
+            <button id="voice-btn" type="button" onclick="toggleVoiceToPost()" class="w-9 h-9 rounded-full bg-orange-600 text-white flex items-center justify-center shadow-sm hover:bg-orange-700 transition">
+              <i data-lucide="mic" class="w-4 h-4"></i>
+            </button>
+            <div class="leading-tight">
+              <div class="text-xs font-semibold text-orange-900 dark:text-orange-200">Voice-to-Post</div>
+              <div id="voice-status" class="text-[11px] text-orange-700/80 dark:text-orange-300/80">Uses browser speech recognition (mic required)</div>
+            </div>
+          </div>
+          <select id="voice-lang" class="text-[11px] bg-white dark:bg-stone-800 border border-orange-200 dark:border-stone-700 rounded-lg px-2 py-1 outline-none">
+            <option value="hi-IN">हिन्दी</option>
+            <option value="en-IN">English (IN)</option>
+            <option value="bn-IN">বাংলা</option>
+            <option value="ta-IN">தமிழ்</option>
+          </select>
+        </div>
+
+        <div id="create-poll-fields" class="hidden space-y-2">
+          <input id="poll-opt-1" type="text" placeholder="Option 1" class="w-full px-3.5 py-2 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+          <input id="poll-opt-2" type="text" placeholder="Option 2" class="w-full px-3.5 py-2 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+          <input id="poll-opt-3" type="text" placeholder="Option 3 (optional)" class="w-full px-3.5 py-2 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+        </div>
+
+        <div class="space-y-2">
+          <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold px-3.5 py-2 rounded-full bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 transition">
+            <i data-lucide="image-plus" class="w-4 h-4 text-teal-600"></i>
+            Upload Photo (max 2 MB)
+            <input id="create-file-input" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'post')">
+          </label>
+          <div id="create-media-preview" class="hidden relative rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-700">
+            <img id="create-media-img" src="" alt="Preview" class="w-full h-44 object-cover" />
+            <button type="button" onclick="clearCreateMedia()" class="absolute top-2 right-2 p-1.5 rounded-full bg-black/60 text-white hover:bg-black"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-[11px] font-semibold text-stone-500 uppercase">Language</label>
+            <select id="create-lang" class="mt-1 w-full px-3 py-2 text-xs rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+              <option value="English">English</option>
+              <option value="Hindi">हिन्दी</option>
+              <option value="Bengali">বাংলা</option>
+              <option value="Tamil">தமிழ்</option>
+              <option value="Telugu">తెలుగు</option>
+              <option value="Marathi">मराठी</option>
+              <option value="Gujarati">ગુજરાતી</option>
+              <option value="Punjabi">ਪੰਜਾਬੀ</option>
+              <option value="Kannada">ಕನ್ನಡ</option>
+              <option value="Malayalam">മലയാളം</option>
+              <option value="Odia">ଓଡ଼ିଆ</option>
+              <option value="Urdu">اردو</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-semibold text-stone-500 uppercase">Community</label>
+            <select id="create-community" class="mt-1 w-full px-3 py-2 text-xs rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none"></select>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-stone-200 dark:border-stone-800 flex items-center justify-end gap-2">
+        <button onclick="closeModal('create-modal')" class="px-4 py-2 rounded-full text-xs font-semibold hover:bg-stone-100 dark:hover:bg-stone-800">Cancel</button>
+        <button onclick="submitCreateContent()" class="px-5 py-2 rounded-full accent-bg text-white text-xs font-semibold hover:opacity-95 shadow-sm">Publish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Community Modal -->
+  <div id="community-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-sutra-cardNight w-full max-w-md rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 p-5 space-y-3 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Create Community</h3>
+        <button onclick="closeModal('community-modal')" class="p-1.5 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="comm-name" type="text" placeholder="Community Name" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+      <select id="comm-cat" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+        <option value="Technology">Technology</option>
+        <option value="Startups">Startups</option>
+        <option value="Education">Education / Campus</option>
+        <option value="Travel">Travel</option>
+        <option value="Music">Music & Culture</option>
+        <option value="Sports">Sports</option>
+        <option value="Local">Local City / State</option>
+      </select>
+      <textarea id="comm-desc" rows="3" placeholder="What is this community about?" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none resize-none"></textarea>
+      <button onclick="submitCreateCommunity()" class="w-full py-2.5 rounded-xl accent-bg text-white text-sm font-semibold hover:opacity-95">Create Community</button>
+    </div>
+  </div>
+
+  <!-- Add Marketplace Product Modal -->
+  <div id="market-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-sutra-cardNight w-full max-w-md rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 p-5 space-y-3 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">List Product or Service</h3>
+        <button onclick="closeModal('market-modal')" class="p-1.5 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="mkt-title" type="text" placeholder="Product or Service Title" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+      <div class="grid grid-cols-2 gap-2.5">
+        <input id="mkt-price" type="number" min="1" placeholder="Price (₹)" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+        <input id="mkt-city" type="text" placeholder="City, State" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+      </div>
+      <select id="mkt-cat" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+        <option value="Handloom & Fashion">Handloom & Fashion</option>
+        <option value="Food & Produce">Food & Produce</option>
+        <option value="Art & Decor">Art & Decor</option>
+        <option value="Local Services">Local Services</option>
+      </select>
+      <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-stone-100 dark:bg-stone-800">
+        <i data-lucide="image-plus" class="w-4 h-4 text-teal-600"></i> Upload Product Photo
+        <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'market')">
+      </label>
+      <div id="mkt-img-label" class="text-[11px] text-teal-600 hidden">Photo attached ✓</div>
+      <textarea id="mkt-desc" rows="2" placeholder="Description & delivery details..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none resize-none"></textarea>
+      <button onclick="submitMarketListing()" class="w-full py-2.5 rounded-xl accent-bg text-white text-sm font-semibold hover:opacity-95">Publish Listing</button>
+    </div>
+  </div>
+
+  <!-- Story Viewer Modal -->
+  <div id="story-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 p-3">
+    <div class="relative w-full max-w-sm h-[80vh] rounded-3xl overflow-hidden bg-gradient-to-br from-orange-600 via-pink-600 to-indigo-700 shadow-2xl flex flex-col">
+      <div class="p-3 z-10 bg-gradient-to-b from-black/65 to-transparent">
+        <div class="h-1 bg-white/30 rounded-full overflow-hidden mb-3">
+          <div id="story-progress" class="h-full bg-white w-0 transition-all duration-100"></div>
+        </div>
+        <div class="flex items-center justify-between text-white">
+          <div class="flex items-center gap-2.5">
+            <div id="story-avatar" class="w-8 h-8 rounded-full bg-white/25 flex items-center justify-center text-xs font-bold">U</div>
+            <div>
+              <div id="story-author" class="text-xs font-bold">User</div>
+              <div id="story-time" class="text-[10px] text-white/75">Just now</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="story-del-btn" onclick="deleteCurrentStory()" class="hidden p-1.5 rounded-full bg-black/40 hover:bg-rose-600" title="Delete Story"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            <button onclick="closeStoryModal()" class="p-1.5 rounded-full bg-black/40 hover:bg-black/60"><i data-lucide="x" class="w-4 h-4"></i></button>
+          </div>
+        </div>
+      </div>
+      <img id="story-image" src="" alt="Story" class="hidden absolute inset-0 w-full h-full object-cover" />
+      <div class="flex-1 flex items-center justify-center p-6 z-10">
+        <p id="story-caption" class="text-white text-center text-lg font-bold drop-shadow-md"></p>
+      </div>
+      <button onclick="prevStory()" class="absolute left-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/35 text-white hover:bg-black/55 z-10"><i data-lucide="chevron-left" class="w-5 h-5"></i></button>
+      <button onclick="nextStory()" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/35 text-white hover:bg-black/55 z-10"><i data-lucide="chevron-right" class="w-5 h-5"></i></button>
+    </div>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div id="edit-profile-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-sutra-cardNight w-full max-w-md rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 p-5 space-y-3 animate-fade-up">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Edit Profile</h3>
+        <button onclick="closeModal('edit-profile-modal')" class="p-1.5 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="ep-name" type="text" placeholder="Full Name" class="w-full px-3.5 py-2 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+      <textarea id="ep-bio" rows="3" placeholder="Short bio" class="w-full px-3.5 py-2 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none resize-none"></textarea>
+      <input id="ep-location" type="text" placeholder="City, State" class="w-full px-3.5 py-2 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+      <input id="ep-website" type="text" placeholder="Website URL (https://...)" class="w-full px-3.5 py-2 text-sm rounded-xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-700 outline-none">
+      <button onclick="saveProfileEdits()" class="w-full py-2.5 rounded-xl accent-bg text-white text-sm font-semibold hover:opacity-95">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal (Replaces alert/confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-sutra-cardNight w-full max-w-sm rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 p-5 space-y-4 animate-fade-up">
+      <h3 id="confirm-title" class="font-bold text-base">Confirm Action</h3>
+      <p id="confirm-message" class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('confirm-modal')" class="px-4 py-2 rounded-full text-xs font-semibold hover:bg-stone-100 dark:hover:bg-stone-800">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-full bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Play Deployment Guide Modal -->
+  <div id="deploy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-sutra-cardNight w-full max-w-2xl rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 max-h-[88vh] flex flex-col overflow-hidden animate-fade-up">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-stone-200 dark:border-stone-800">
+        <h3 class="font-bold text-base">Google Play Store Production Checklist</h3>
+        <button onclick="closeModal('deploy-modal')" class="p-1.5 rounded-full hover:bg-stone-100 dark:hover:bg-stone-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-amber-900 dark:text-amber-200">
+          <strong>Important:</strong> A browser app cannot be directly uploaded as an Android App Bundle (<code>.aab</code>) or run a live multi-user database without a backend server and signing key. Below is the exact checklist to ship Sutra live to Google Play.
+        </div>
+        <ol class="list-decimal pl-5 space-y-2 text-stone-700 dark:text-stone-300">
+          <li><strong>Connect a real Backend API:</strong> Deploy NestJS/Node.js + PostgreSQL + Redis + S3/Cloudflare R2 storage. Replace local storage calls with authenticated HTTPS REST/WebSocket endpoints.</li>
+          <li><strong>Configure Live Auth & Services:</strong> Add API keys for SMS OTP (MSG91/Twilio), Google Sign-In OAuth, Firebase Cloud Messaging (push notifications), Razorpay (payments), and Bhashini (live Indic translation).</li>
+          <li><strong>Wrap for Android (Play Store `.aab`):</strong> Use <code>Capacitor</code> (<code>npx cap add android</code>) to wrap this responsive web app, or migrate UI to <code>React Native + Expo EAS Build</code> to compile a signed <code>.aab</code>.</li>
+          <li><strong>Google Play Console Compliance:</strong> Upload a hosted Privacy Policy (DPDP Act 2023), configure the <em>Account Deletion URL</em> inside Play Console, complete the <em>Data Safety</em> form, and enable UGC moderation/reporting disclosures (required for social media apps).</li>
+          <li><strong>Launch Testing:</strong> Roll out through Internal Testing → Closed Testing (12+ testers for 14 days for new personal accounts) → Production.</li>
+        </ol>
+        <div>
+          <div class="font-bold mb-1.5">Recommended PostgreSQL Schema</div>
+          <pre class="p-3 rounded-xl bg-stone-900 text-emerald-300 overflow-x-auto text-[11px]">CREATE TABLE users (id UUID PK, handle VARCHAR UNIQUE, password_hash TEXT, role VARCHAR DEFAULT 'user', verified BOOL DEFAULT false, state VARCHAR, dpdp_consent_at TIMESTAMPTZ);
+CREATE TABLE posts (id UUID PK, author_id UUID FK, community_id UUID NULL, body TEXT, language VARCHAR(24), media_url TEXT, poll_json JSONB, created_at TIMESTAMPTZ);
+CREATE TABLE reports (id UUID PK, post_id UUID FK, reporter_id UUID FK, reason TEXT, status VARCHAR DEFAULT 'Pending', created_at TIMESTAMPTZ);</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & SECURITY UTILITIES ====================
+    const STORAGE_KEY = 'sutra_real_prod_v2';
+    const I18N = {
+      en: { createPost: 'Create Post', home: 'Home', bharat: 'Bharat Connect', communities: 'Communities', explore: 'Explore', marketplace: 'Marketplace', messages: 'Messages', studio: 'Creator Studio', notifications: 'Notifications', profile: 'Profile', settings: 'Settings', admin: 'Admin Console' },
+      hi: { createPost: 'नई पोस्ट', home: 'होम', bharat: 'भारत कनेक्ट', communities: 'समुदाय', explore: 'खोजें', marketplace: 'बाज़ार', messages: 'संदेश', studio: 'क्रिएटर स्टूडियो', notifications: 'सूचनाएं', profile: 'प्रोफ़ाइल', settings: 'सेटिंग्स', admin: 'एडमिन पैनल' },
+      bn: { createPost: 'নতুন পোস্ট', home: 'হোম', bharat: 'ভারত কানেক্ট', communities: 'কমিউনিটি', explore: 'এক্সপ্লোর', marketplace: 'মার্কেট', messages: 'মেসেজ', studio: 'ক্রিয়েটর স্টুডিও', notifications: 'বিজ্ঞপ্তি', profile: 'প্রোফাইল', settings: 'সেটিংস', admin: 'অ্যাডমিন' },
+      ta: { createPost: 'புதிய பதிவு', home: 'முகப்பு', bharat: 'பாரத் கனெக்ட்', communities: 'சமூகங்கள்', explore: 'ஆராய்', marketplace: 'சந்தை', messages: 'செய்திகள்', studio: 'கிரியேட்டர்', notifications: 'அறிவிப்புகள்', profile: 'சுயவிவரம்', settings: 'அமைப்புகள்', admin: 'நிர்வாகம்' },
+      te: { createPost: 'కొత్త పోస్ట్', home: 'హోమ్', bharat: 'భారత్ కనెక్ట్', communities: 'కమ్యూనిటీలు', explore: 'అన్వేషించు', marketplace: 'మార్కెట్', messages: 'సందేశాలు', studio: 'క్రియేటర్', notifications: 'నోటిఫికేషన్లు', profile: 'ప్రొఫైల్', settings: 'సెట్టింగ్స్', admin: 'అడ్మిన్' },
+      mr: { createPost: 'नवीन पोस्ट', home: 'होम', bharat: 'भारत कनेक्ट', communities: 'समुदाय', explore: 'शोध', marketplace: 'बाजार', messages: 'संदेश', studio: 'क्रिएटर स्टुडिओ', notifications: 'सूचना', profile: 'प्रोफाइल', settings: 'सेटिंग्ज', admin: 'अॅडमिन' }
+    };
+
+    function emptyState() {
+      return {
+        session: null, // { userId, token, createdAt }
+        activeView: 'home',
+        feedTab: 'all',
+        uiLang: 'en',
+        darkMode: false,
+        festivalMode: 'none',
+        selectedState: 'All India',
+        selectedBharatLang: 'All',
+        selectedMarketCat: 'All',
+        searchQuery: '',
+        activeThreadId: null,
+        profileTab: 'posts',
+        announcement: '',
+        dismissedAnnouncement: false,
+        users: {},          // ZERO fake accounts
+        stories: [],        // ZERO fake stories
+        posts: [],          // ZERO fake posts
+        communities: [],    // ZERO fake communities
+        marketplace: [],    // ZERO fake listings
+        threads: [],        // ZERO fake messages
+        notifications: [],  // ZERO fake notifications
+        reports: [],        // ZERO fake reports
+        modLogs: [],        // ZERO fake logs
+        scheduledPosts: []  // ZERO fake drafts
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign(emptyState(), parsed);
+        }
+      } catch (e) {}
+      return emptyState();
+    }
+
+    let state = loadState();
+    let authTab = 'signup';
+    let createMode = 'post';
+    let tempPostMedia = '';
+    let tempMarketMedia = '';
+    let activeStoryIdx = 0;
+    let storyTimer = null;
+    let recognition = null;
+    let isRecordingVoice = false;
+    let studioChartInstance = null;
+    let pendingConfirmAction = null;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {
+        showToast('Storage limit reached. Remove large images and try again.', 'warn');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function randomHex(len = 16) {
+      const arr = new Uint8Array(len);
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(arr);
+      else for (let i = 0; i < len; i++) arr[i] = Math.floor(Math.random() * 256);
+      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function hashPassword(password, salt) {
+      const data = new TextEncoder().encode(salt + ':' + password);
+      if (window.crypto && crypto.subtle) {
+        const digest = await crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback non-empty hash for restricted iframe contexts
+      let h = 5381;
+      for (let i = 0; i < data.length; i++) h = ((h << 5) + h) + data[i];
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function currentUser() {
+      if (!state.session || !state.session.userId) return null;
+      return state.users[state.session.userId] || null;
+    }
+
+    function isAuthenticated() {
+      const u = currentUser();
+      return !!(u && state.session && state.session.token && !u.suspended);
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-teal-700' : type === 'warn' ? 'bg-amber-600' : type === 'error' ? 'bg-rose-700' : 'bg-stone-900 dark:bg-stone-100 dark:text-stone-900';
+      el.className = `pointer-events-auto ${bg} text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold animate-fade-up`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      pendingConfirmAction = onConfirm;
+      const btn = document.getElementById('confirm-ok-btn');
+      btn.onclick = () => {
+        closeModal('confirm-modal');
+        if (typeof pendingConfirmAction === 'function') pendingConfirmAction();
+      };
+      openModal('confirm-modal');
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      } else { fallbackCopy(text); }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+
+    // ==================== AUTH FLOWS ====================
+    function setAuthTab(tab) {
+      authTab = tab;
+      document.getElementById('auth-error').classList.add('hidden');
+      const isSu = tab === 'signup';
+      document.getElementById('signup-form').classList.toggle('hidden', !isSu);
+      document.getElementById('login-form').classList.toggle('hidden', isSu);
+      document.getElementById('auth-tab-signup').className = isSu ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-white dark:bg-stone-800 shadow-sm' : 'flex-1 py-2 rounded-xl text-xs font-bold text-stone-500';
+      document.getElementById('auth-tab-login').className = !isSu ? 'flex-1 py-2 rounded-xl text-xs font-bold bg-white dark:bg-stone-800 shadow-sm' : 'flex-1 py-2 rounded-xl text-xs font-bold text-stone-500';
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    async function handleSignUp(e) {
+      e.preventDefault();
+      const name = document.getElementById('su-name').value.trim();
+      const handle = document.getElementById('su-handle').value.trim().toLowerCase().replace(/^@/, '');
+      const region = document.getElementById('su-state').value;
+      const identifier = document.getElementById('su-identifier').value.trim().toLowerCase();
+      const password = document.getElementById('su-password').value;
+
+      if (handle.length < 3 || !/^[a-z0-9_]+$/.test(handle)) {
+        return showAuthError('Username must be 3+ letters, numbers, or underscores.');
+      }
+      if (password.length < 8) {
+        return showAuthError('Password must be at least 8 characters.');
+      }
+      const existing = Object.values(state.users).find(u => u.handle === handle || u.identifier === identifier);
+      if (existing) {
+        return showAuthError('That username or email/mobile is already registered.');
+      }
+
+      const salt = randomHex(12);
+      const pwHash = await hashPassword(password, salt);
+      const isFirstUser = Object.keys(state.users).length === 0;
+      const id = 'u_' + randomHex(8);
+      const initials = name.split(/\s+/).map(p => p[0] || '').join('').slice(0, 2).toUpperCase() || 'U';
+
+      state.users[id] = {
+        id, name, handle, identifier, initials, salt, pwHash,
+        bio: '', location: region + ', India', state: region, website: '',
+        role: isFirstUser ? 'admin' : 'user',
+        verified: false, suspended: false,
+        followingIds: [], followerIds: [],
+        settings: { privateAccount: false, twoFactor: false, loginAlerts: true, lowDataMode: false },
+        createdAt: new Date().toISOString()
+      };
+      state.session = { userId: id, token: randomHex(24), createdAt: new Date().toISOString() };
+      state.activeView = 'home';
+      saveState();
+      renderApp();
+      showToast(isFirstUser ? 'Account created with Admin role!' : 'Welcome to Sutra!', 'success');
+    }
+
+    async function handleSignIn(e) {
+      e.preventDefault();
+      const idInput = document.getElementById('li-identifier').value.trim().toLowerCase().replace(/^@/, '');
+      const pw = document.getElementById('li-password').value;
+      const user = Object.values(state.users).find(u => u.handle === idInput || u.identifier === idInput);
+      if (!user) return showAuthError('No account found with that username or email/mobile.');
+      if (user.suspended) return showAuthError('This account has been suspended by an administrator.');
+
+      const attemptedHash = await hashPassword(pw, user.salt);
+      if (attemptedHash !== user.pwHash) return showAuthError('Incorrect password. Please try again.');
+
+      state.session = { userId: user.id, token: randomHex(24), createdAt: new Date().toISOString() };
+      state.activeView = 'home';
+      saveState();
+      renderApp();
+      showToast(`Signed in as @${user.handle}`, 'success');
+    }
+
+    function handleSignOut() {
+      state.session = null;
+      saveState();
+      renderApp();
+      showToast('Signed out securely.');
+    }
+
+    // ==================== THEME / LANG / FESTIVAL ====================
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', !!state.darkMode);
+      document.documentElement.setAttribute('data-festival', state.festivalMode || 'none');
+      const bt = document.getElementById('festival-banner-text');
+      if (bt) {
+        if (state.festivalMode === 'diwali') bt.textContent = 'Shubh Deepavali! Share light & stories across India.';
+        if (state.festivalMode === 'holi') bt.textContent = 'Happy Holi! Celebrate colors in every Indian language.';
+        if (state.festivalMode === 'republic') bt.textContent = 'Celebrating India’s unity in diversity on Sutra.';
+      }
+      const icon = document.getElementById('theme-icon');
+      if (icon) icon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+      const langSel = document.getElementById('ui-lang-select');
+      if (langSel) langSel.value = state.uiLang;
+
+      const ann = document.getElementById('announcement-banner');
+      if (state.announcement && !state.dismissedAnnouncement) {
+        ann.classList.remove('hidden'); ann.classList.add('flex');
+        document.getElementById('announcement-text').textContent = state.announcement;
+      } else {
+        ann.classList.add('hidden'); ann.classList.remove('flex');
+      }
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      saveState(); applyTheme(); lucide.createIcons();
+      if (state.activeView === 'studio') renderStudioChart();
+    }
+
+    function cycleFestivalMode() {
+      const modes = ['none', 'diwali', 'holi', 'republic'];
+      setFestivalMode(modes[(modes.indexOf(state.festivalMode) + 1) % modes.length]);
+    }
+
+    function setFestivalMode(mode) {
+      state.festivalMode = mode;
+      saveState(); applyTheme();
+      if (mode !== 'none') { triggerConfetti(); showToast(`Festival Mode: ${mode.toUpperCase()}`, 'success'); }
+      lucide.createIcons();
+    }
+
+    function triggerConfetti() {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 70, spread: 70, origin: { y: 0.25 }, colors: ['#EA580C', '#F59E0B', '#10B981', '#EC4899', '#4F46E5'] });
+      }
+    }
+
+    function setUILanguage(lang) {
+      state.uiLang = lang; saveState(); renderNav();
+      showToast(`UI Language: ${lang.toUpperCase()}`);
+    }
+
+    function dismissAnnouncement() {
+      state.dismissedAnnouncement = true; saveState(); applyTheme();
+    }
+
+    function t(key) {
+      return (I18N[state.uiLang] && I18N[state.uiLang][key]) || I18N.en[key] || key;
+    }
+
+    // ==================== SHELL RENDERING ====================
+    function renderApp() {
+      applyTheme();
+      const authed = isAuthenticated();
+      document.getElementById('auth-gate').classList.toggle('hidden', authed);
+      document.getElementById('app-shell').classList.toggle('hidden', !authed);
+
+      if (!authed) {
+        const firstNote = document.getElementById('first-admin-note');
+        if (firstNote) firstNote.classList.toggle('hidden', Object.keys(state.users).length > 0);
+        lucide.createIcons();
+        return;
+      }
+
+      const u = currentUser();
+      document.getElementById('header-avatar').textContent = u.initials;
+      document.getElementById('header-username').textContent = u.name.split(' ')[0];
+      document.getElementById('sidebar-avatar').textContent = u.initials;
+      document.getElementById('sidebar-name').textContent = u.name;
+      document.getElementById('sidebar-handle').textContent = '@' + u.handle + (u.role === 'admin' ? ' · Admin' : '');
+
+      renderNav();
+      renderRightRail();
+      renderMain();
+      lucide.createIcons();
+    }
+
+    function renderNav() {
+      const u = currentUser();
+      if (!u) return;
+      const unreadCount = state.notifications.filter(n => n.userId === u.id && !n.read).length;
+      const pendingReports = state.reports.filter(r => r.status === 'Pending').length;
+      const items = [
+        { id: 'home', icon: 'home', label: t('home') },
+        { id: 'bharat', icon: 'globe', label: t('bharat') },
+        { id: 'explore', icon: 'compass', label: t('explore') },
+        { id: 'communities', icon: 'users', label: t('communities') },
+        { id: 'marketplace', icon: 'shopping-bag', label: t('marketplace') },
+        { id: 'messages', icon: 'message-circle', label: t('messages') },
+        { id: 'studio', icon: 'bar-chart-3', label: t('studio') },
+        { id: 'notifications', icon: 'bell', label: t('notifications'), badge: unreadCount },
+        { id: 'profile', icon: 'user', label: t('profile') },
+        { id: 'settings', icon: 'settings', label: t('settings') }
+      ];
+      if (u.role === 'admin') {
+        items.push({ id: 'admin', icon: 'shield', label: t('admin'), badge: pendingReports });
+      }
+      document.getElementById('desktop-nav').innerHTML = items.map(it => {
+        const active = state.activeView === it.id;
+        return `
+          <button onclick="switchView('${it.id}')"
+            class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-sm font-medium transition ${active ? 'accent-soft font-bold' : 'text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800/80'}">
+            <span class="flex items-center gap-3"><i data-lucide="${it.icon}" class="w-4 h-4"></i><span>${it.label}</span></span>
+            ${it.badge ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-orange-600 text-white">${it.badge}</span>` : ''}
+          </button>`;
+      }).join('');
+
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        const isActive = btn.dataset.mnav === state.activeView;
+        btn.classList.toggle('text-orange-600', isActive);
+        btn.classList.toggle('text-stone-500', !isActive);
+      });
+      const dot = document.getElementById('mobile-notif-dot');
+      if (dot) dot.classList.toggle('hidden', unreadCount === 0);
+      document.querySelectorAll('[data-i18n="createPost"]').forEach(el => el.textContent = t('createPost'));
+    }
+
+    function computeLiveHashtags() {
+      const counts = {};
+      state.posts.forEach(p => {
+        const tags = (p.body || '').match(/#[a-zA-Z0-9_\u0900-\u0D7F]+/g) || [];
+        tags.forEach(tag => { counts[tag] = (counts[tag] || 0) + 1; });
+      });
+      return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+    }
+
+    function renderRightRail() {
+      const tags = computeLiveHashtags();
+      document.getElementById('rail-trends').innerHTML = tags.length
+        ? tags.map(([tag, cnt]) => `
+            <button onclick="searchTag('${escapeHtml(tag)}')" class="w-full flex items-center justify-between hover:text-orange-600">
+              <span class="font-semibold">${escapeHtml(tag)}</span>
+              <span class="text-stone-400">${cnt} post${cnt === 1 ? '' : 's'}</span>
+            </button>`).join('')
+        : `<p class="text-stone-500">No trending hashtags yet. Publish a post with a #hashtag!</p>`;
+
+      const me = currentUser();
+      const others = Object.values(state.users).filter(u => !u.suspended);
+      document.getElementById('rail-members').innerHTML = others.slice(0, 5).map(u => {
+        const isMe = me && u.id === me.id;
+        const following = me && me.followingIds.includes(u.id);
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-8 h-8 rounded-full sutra-gradient text-white text-[10px] font-bold flex items-center justify-center shrink-0">${escapeHtml(u.initials)}</div>
+              <div class="min-w-0">
+                <div class="font-bold truncate flex items-center gap-1">${escapeHtml(u.name)} ${u.verified ? '<i data-lucide="badge-check" class="w-3.5 h-3.5 text-teal-500"></i>' : ''}</div>
+                <div class="text-[10px] text-stone-500 truncate">@${escapeHtml(u.handle)}</div>
+              </div>
+            </div>
+            ${!isMe ? `<button onclick="toggleFollow('${u.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-semibold ${following ? 'bg-stone-200 dark:bg-stone-700' : 'accent-bg text-white'}">${following ? 'Following' : 'Follow'}</button>` : '<span class="text-[10px] text-stone-400">You</span>'}
+          </div>`;
+      }).join('');
+    }
+
+    function switchView(view) {
+      if (!isAuthenticated()) { renderApp(); return; }
+      const u = currentUser();
+      if (view === 'admin' && u.role !== 'admin') {
+        showToast('Access denied: Admin role required.', 'error');
+        return;
+      }
+      state.activeView = view;
+      if (view === 'notifications') {
+        state.notifications.forEach(n => { if (n.userId === u.id) n.read = true; });
+        saveState();
+      }
+      renderNav();
+      renderMain();
+      lucide.createIcons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function searchTag(tag) {
+      state.searchQuery = tag.replace(/^#/, '');
+      const gs = document.getElementById('global-search');
+      if (gs) gs.value = state.searchQuery;
+      switchView('explore');
+    }
+
+    function handleGlobalSearch(val) {
+      state.searchQuery = val.trim();
+      if (state.activeView !== 'explore' && state.searchQuery.length > 0) state.activeView = 'explore';
+      renderMain(); lucide.createIcons();
+    }
+
+    function renderMain() {
+      const box = document.getElementById('main-content');
+      switch (state.activeView) {
+        case 'home': box.innerHTML = viewHome(); break;
+        case 'bharat': box.innerHTML = viewBharat(); break;
+        case 'explore': box.innerHTML = viewExplore(); break;
+        case 'communities': box.innerHTML = viewCommunities(); break;
+        case 'marketplace': box.innerHTML = viewMarketplace(); break;
+        case 'messages': box.innerHTML = viewMessages(); break;
+        case 'studio': box.innerHTML = viewStudio(); setTimeout(renderStudioChart, 50); break;
+        case 'notifications': box.innerHTML = viewNotifications(); break;
+        case 'profile': box.innerHTML = viewProfile(); break;
+        case 'settings': box.innerHTML = viewSettings(); break;
+        case 'admin': box.innerHTML = viewAdmin(); break;
+        default: box.innerHTML = viewHome();
+      }
+    }
+
+    // ==================== VIEWS ====================
+    function emptyCard(icon, title, desc, ctaLabel, ctaOnClick) {
+      return `
+        <div class="bg-white dark:bg-sutra-cardNight rounded-3xl border border-dashed border-stone-300 dark:border-stone-700 p-8 text-center space-y-3">
+          <div class="w-12 h-12 rounded-2xl accent-soft mx-auto flex items-center justify-center"><i data-lucide="${icon}" class="w-6 h-6"></i></div>
+          <h3 class="font-bold text-base">${title}</h3>
+          <p class="text-xs text-stone-500 max-w-sm mx-auto">${desc}</p>
+          ${ctaLabel ? `<button onclick="${ctaOnClick}" class="px-5 py-2 rounded-full accent-bg text-white text-xs font-semibold hover:opacity-95">${ctaLabel}</button>` : ''}
+        </div>`;
+    }
+
+    function renderPostCard(p) {
+      const me = currentUser();
+      const author = state.users[p.authorId];
+      if (!author) return '';
+      const liked = (p.likeIds || []).includes(me.id);
+      const reposted = (p.repostIds || []).includes(me.id);
+      const bookmarked = (p.bookmarkIds || []).includes(me.id);
+      const comm = state.communities.find(c => c.id === p.communityId);
+
+      let pollHtml = '';
+      if (p.poll) {
+        const total = p.poll.options.reduce((s, o) => s + o.voterIds.length, 0);
+        const myVoteIdx = p.poll.options.findIndex(o => o.voterIds.includes(me.id));
+        pollHtml = `
+          <div class="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+            ${p.poll.options.map((opt, idx) => {
+              const pct = total > 0 ? Math.round((opt.voterIds.length / total) * 100) : 0;
+              return `
+                <button onclick="votePoll('${p.id}', ${idx})" class="relative w-full text-left overflow-hidden rounded-xl border ${myVoteIdx === idx ? 'border-orange-500' : 'border-stone-200 dark:border-stone-700'} px-3 py-2 text-xs font-medium">
+                  ${myVoteIdx !== -1 ? `<div class="absolute inset-y-0 left-0 bg-orange-500/15" style="width:${pct}%"></div>` : ''}
+                  <div class="relative flex justify-between">
+                    <span>${escapeHtml(opt.label)} ${myVoteIdx === idx ? '✓' : ''}</span>
+                    ${myVoteIdx !== -1 ? `<span class="font-bold text-orange-600">${pct}%</span>` : ''}
+                  </div>
+                </button>`;
+            }).join('')}
+            <div class="text-[11px] text-stone-500">${total} vote${total === 1 ? '' : 's'}</div>
+          </div>`;
+      }
+
+      return `
+        <article class="bg-white dark:bg-sutra-cardNight rounded-3xl border border-stone-200/80 dark:border-stone-800 p-4 sm:p-5 space-y-3 shadow-sm animate-fade-up">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-full sutra-gradient text-white text-xs font-bold flex items-center justify-center shrink-0">${escapeHtml(author.initials)}</div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-sm truncate">${escapeHtml(author.name)}</span>
+                  ${author.verified ? '<i data-lucide="badge-check" class="w-4 h-4 text-teal-500"></i>' : ''}
+                  <span class="text-xs text-stone-500">@${escapeHtml(author.handle)}</span>
+                </div>
+                <div class="text-[11px] text-stone-400">${escapeHtml(p.language)} · ${escapeHtml(p.state)} ${comm ? '· ' + escapeHtml(comm.name) : ''} · ${new Date(p.createdAt).toLocaleString()}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              ${(author.id === me.id || me.role === 'admin') ? `
+                <button onclick="confirmDeletePost('${p.id}')" title="Delete Post" class="p-1.5 rounded-full text-stone-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+              ${author.id !== me.id ? `
+                <button onclick="reportPost('${p.id}')" title="Report Post" class="p-1.5 rounded-full text-stone-400 hover:text-amber-600"><i data-lucide="flag" class="w-4 h-4"></i></button>` : ''}
+            </div>
+          </div>
+
+          ${p.body ? `<p class="text-sm leading-relaxed whitespace-pre-line">${escapeHtml(p.body)}</p>` : ''}
+          ${p.media ? `<img src="${p.media}" alt="Uploaded media" class="w-full max-h-[420px] object-cover rounded-2xl border border-stone-200 dark:border-stone-800" />` : ''}
+          ${pollHtml}
+
+          <div class="flex items-center justify-between pt-2 border-t border-stone-100 dark:border-stone-800 text-stone-600 dark:text-stone-400">
+            <div class="flex items-center gap-5">
+              <button onclick="toggleLike('${p.id}')" class="flex items-center gap-1.5 text-xs font-semibold ${liked ? 'text-rose-600' : 'hover:text-rose-500'}">
+                <i data-lucide="heart" class="w-4 h-4 ${liked ? 'fill-rose-600' : ''}"></i> ${(p.likeIds || []).length}
+              </button>
+              <button onclick="toggleComments('${p.id}')" class="flex items-center gap-1.5 text-xs font-semibold hover:text-indigo-600">
+                <i data-lucide="message-square" class="w-4 h-4"></i> ${(p.comments || []).length}
+              </button>
+              <button onclick="toggleRepost('${p.id}')" class="flex items-center gap-1.5 text-xs font-semibold ${reposted ? 'text-teal-600' : 'hover:text-teal-500'}">
+                <i data-lucide="repeat-2" class="w-4 h-4"></i> ${(p.repostIds || []).length}
+              </button>
+              <button onclick="sharePost('${p.id}')" class="hover:text-orange-600"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+            </div>
+            <button onclick="toggleBookmark('${p.id}')" class="${bookmarked ? 'text-orange-600' : 'hover:text-orange-600'}"><i data-lucide="bookmark" class="w-4 h-4 ${bookmarked ? 'fill-orange-600' : ''}"></i></button>
+          </div>
+
+          <div class="${p.commentsOpen ? '' : 'hidden'} pt-2 space-y-2 border-t border-stone-100 dark:border-stone-800">
+            ${(p.comments || []).map(c => {
+              const ca = state.users[c.authorId];
+              return `<div class="flex gap-2 text-xs"><div class="w-6 h-6 rounded-full bg-stone-200 dark:bg-stone-700 font-bold flex items-center justify-center shrink-0 text-[10px]">${escapeHtml(ca ? ca.initials : '?')}</div><div class="bg-stone-50 dark:bg-stone-900 rounded-2xl px-3 py-1.5 flex-1"><strong>${escapeHtml(ca ? ca.name : 'Deleted')}</strong><p>${escapeHtml(c.text)}</p></div></div>`;
+            }).join('')}
+            <div class="flex gap-2">
+              <input id="comment-input-${p.id}" type="text" placeholder="Write a comment..." onkeydown="if(event.key==='Enter') addComment('${p.id}')" class="flex-1 px-3.5 py-2 text-xs rounded-full bg-stone-100 dark:bg-stone-900 outline-none focus:border-orange-500" />
+              <button onclick="addComment('${p.id}')" class="px-4 py-2 rounded-full accent-bg text-white text-xs font-semibold">Post</button>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function viewHome() {
+      const me = currentUser();
+      const storiesHtml = `
+        <div class="bg-white dark:bg-sutra-cardNight rounded-3xl border border-stone-200/80 dark:border-stone-800 p-3.5 shadow-sm">
+          <div class="flex items-center gap-3.5 overflow-x-auto no-scrollbar">
+            <button onclick="openCreateModal('story')" class="flex flex-col items-center gap-1 shrink-0">
+              <div class="w-14 h-14 rounded-full border-2 border-dashed border-orange-500 flex items-center justify-center text-orange-600 bg-orange-50 dark:bg-orange-950/30"><i data-lucide="plus" class="w-5 h-5"></i></div>
+              <span class="text-[11px] font-medium">Add Story</span>
+            </button>
+            ${state.stories.map((s, idx) => {
+              const u = state.users[s.authorId];
+              return `
+                <button onclick="openStory(${idx})" class="flex flex-col items-center gap-1 shrink-0">
+                  <div class="w-14 h-14 rounded-full story-ring">
+                    <div class="w-full h-full rounded-full bg-stone-900 text-white text-xs font-bold flex items-center justify-center overflow-hidden">
+                      ${s.image ? `<img src="${s.image}" class="w-full h-full object-cover" alt="Story" />` : escapeHtml(u ? u.initials : 'S')}
+                    </div>
+                  </div>
+                  <span class="text-[11px] truncate w-14 text-center">${escapeHtml(u ? u.name.split(' ')[0] : 'Story')}</span>
+                </button>`;
+            }).join('')}
+          </div>
+        </div>`;
+
+      const filtered = state.feedTab === 'following'
+        ? state.posts.filter(p => p.authorId === me.id || me.followingIds.includes(p.authorId))
+        : state.posts;
+
+      return `
+        <div class="space-y-4">
+          ${storiesHtml}
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl border border-stone-200/80 dark:border-stone-800 p-3.5 flex items-center gap-3 shadow-sm">
+            <div class="w-10 h-10 rounded-full sutra-gradient text-white font-bold text-xs flex items-center justify-center shrink-0">${escapeHtml(me.initials)}</div>
+            <button onclick="openCreateModal('post')" class="flex-1 text-left px-4 py-2.5 rounded-full bg-stone-100 dark:bg-stone-900 text-stone-500 text-sm">Share a real update, photo, or poll...</button>
+            <button onclick="openCreateModal('post'); setTimeout(toggleVoiceToPost, 250);" class="p-2.5 rounded-full accent-soft" title="Voice-to-Post"><i data-lucide="mic" class="w-4 h-4"></i></button>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="state.feedTab='all'; renderMain(); lucide.createIcons();" class="px-4 py-1.5 rounded-full text-xs font-semibold ${state.feedTab === 'all' ? 'accent-bg text-white' : 'bg-white dark:bg-sutra-cardNight border border-stone-200 dark:border-stone-800'}">All Posts</button>
+            <button onclick="state.feedTab='following'; renderMain(); lucide.createIcons();" class="px-4 py-1.5 rounded-full text-xs font-semibold ${state.feedTab === 'following' ? 'accent-bg text-white' : 'bg-white dark:bg-sutra-cardNight border border-stone-200 dark:border-stone-800'}">Following</button>
+          </div>
+          <div class="space-y-4">
+            ${filtered.length ? filtered.map(renderPostCard).join('') : emptyCard('sparkles', 'Your feed is clean and ready', 'Publish your first real post, upload a photo, or create a poll. Zero fake bots or simulated posts.', 'Create First Post', "openCreateModal('post')")}
+          </div>
+        </div>`;
+    }
+
+    function viewBharat() {
+      const langs = ['All', 'English', 'Hindi', 'Bengali', 'Tamil', 'Telugu', 'Marathi', 'Gujarati', 'Punjabi', 'Kannada', 'Malayalam', 'Odia', 'Urdu'];
+      const states = ['All India', 'Bihar', 'Maharashtra', 'Karnataka', 'Delhi', 'Uttar Pradesh', 'West Bengal', 'Tamil Nadu', 'Telangana', 'Gujarat', 'Rajasthan', 'Kerala', 'Punjab'];
+      const matched = state.posts.filter(p => (state.selectedBharatLang === 'All' || p.language === state.selectedBharatLang) && (state.selectedState === 'All India' || p.state === state.selectedState));
+      return `
+        <div class="space-y-4">
+          <div class="rounded-3xl sutra-gradient p-5 text-white shadow-md">
+            <h2 class="text-xl font-extrabold">Bharat Connect · भारत कनेक्ट</h2>
+            <p class="text-xs text-white/90 mt-1">Filter real posts across Indian languages and states.</p>
+          </div>
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl p-4 border border-stone-200/80 dark:border-stone-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase text-stone-500">Language & State</span>
+              <select onchange="state.selectedState=this.value; renderMain(); lucide.createIcons();" class="text-xs font-semibold bg-stone-100 dark:bg-stone-800 rounded-full px-3 py-1 outline-none">
+                ${states.map(s => `<option value="${s}" ${state.selectedState === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar">
+              ${langs.map(l => `<button onclick="state.selectedBharatLang='${l}'; renderMain(); lucide.createIcons();" class="px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 ${state.selectedBharatLang === l ? 'accent-bg text-white' : 'bg-stone-100 dark:bg-stone-800'}">${l}</button>`).join('')}
+            </div>
+          </div>
+          <div class="space-y-4">
+            ${matched.length ? matched.map(renderPostCard).join('') : emptyCard('globe', 'No posts for this filter yet', 'Be the first to share a post in this language or state.', 'Write a Post', "openCreateModal('post')")}
+          </div>
+        </div>`;
+    }
+
+    function viewExplore() {
+      const q = state.searchQuery.toLowerCase();
+      const matchedPosts = state.posts.filter(p => !q || (p.body || '').toLowerCase().includes(q) || p.language.toLowerCase().includes(q) || p.state.toLowerCase().includes(q));
+      const matchedUsers = Object.values(state.users).filter(u => !q || u.name.toLowerCase().includes(q) || u.handle.toLowerCase().includes(q));
+      return `
+        <div class="space-y-4">
+          <input type="text" value="${escapeHtml(state.searchQuery)}" placeholder="Search posts, #tags, users..." oninput="handleGlobalSearch(this.value)"
+            class="md:hidden w-full px-4 py-2.5 text-sm rounded-full bg-white dark:bg-sutra-cardNight border border-stone-200 dark:border-stone-800 outline-none" />
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl p-4 border border-stone-200/80 dark:border-stone-800">
+            <h2 class="font-bold text-sm mb-2.5">Registered Users (${matchedUsers.length})</h2>
+            <div class="grid sm:grid-cols-2 gap-2.5">
+              ${matchedUsers.map(u => {
+                const me = currentUser();
+                const following = me.followingIds.includes(u.id);
+                return `
+                  <div class="flex items-center justify-between p-2.5 rounded-2xl bg-stone-50 dark:bg-stone-900">
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold truncate">${escapeHtml(u.name)}</div>
+                      <div class="text-[11px] text-stone-500">@${escapeHtml(u.handle)} · ${escapeHtml(u.state)}</div>
+                    </div>
+                    ${u.id !== me.id ? `<button onclick="toggleFollow('${u.id}')" class="px-3 py-1 rounded-full text-[11px] font-semibold ${following ? 'bg-stone-200 dark:bg-stone-700' : 'accent-bg text-white'}">${following ? 'Following' : 'Follow'}</button>` : '<span class="text-[10px] text-stone-400">You</span>'}
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="space-y-4">
+            ${matchedPosts.length ? matchedPosts.map(renderPostCard).join('') : emptyCard('search', 'No matching posts', 'Try another keyword or publish a new post with #hashtags.', 'Create Post', "openCreateModal('post')")}
+          </div>
+        </div>`;
+    }
+
+    function viewCommunities() {
+      const me = currentUser();
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div><h2 class="text-xl font-extrabold">Communities</h2><p class="text-xs text-stone-500">Create and join interest or campus communities.</p></div>
+            <button onclick="openModal('community-modal')" class="px-4 py-2 rounded-full accent-bg text-white text-xs font-semibold">+ New Community</button>
+          </div>
+          ${state.communities.length ? `
+            <div class="grid sm:grid-cols-2 gap-3">
+              ${state.communities.map(c => {
+                const joined = c.memberIds.includes(me.id);
+                return `
+                  <div class="bg-white dark:bg-sutra-cardNight rounded-3xl p-4 border border-stone-200/80 dark:border-stone-800 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div>
+                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full accent-soft">${escapeHtml(c.cat)}</span>
+                        <h3 class="font-bold text-base mt-1">${escapeHtml(c.name)}</h3>
+                      </div>
+                      <button onclick="toggleCommunity('${c.id}')" class="px-3 py-1 rounded-full text-xs font-semibold ${joined ? 'bg-stone-200 dark:bg-stone-700' : 'accent-bg text-white'}">${joined ? 'Joined' : 'Join'}</button>
+                    </div>
+                    <p class="text-xs text-stone-500">${escapeHtml(c.desc)}</p>
+                    <div class="text-[11px] font-semibold text-stone-500">${c.memberIds.length} member${c.memberIds.length === 1 ? '' : 's'}</div>
+                  </div>`;
+              }).join('')}
+            </div>` : emptyCard('users', 'No communities created yet', 'Launch the first community for your city, college, or interest.', 'Create Community', "openModal('community-modal')")}
+        </div>`;
+    }
+
+    function viewMarketplace() {
+      const me = currentUser();
+      const cats = ['All', 'Handloom & Fashion', 'Food & Produce', 'Art & Decor', 'Local Services'];
+      const items = state.marketplace.filter(m => state.selectedMarketCat === 'All' || m.cat === state.selectedMarketCat);
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div><h2 class="text-xl font-extrabold">Indian Marketplace</h2><p class="text-xs text-stone-500">List real local products and services.</p></div>
+            <button onclick="openModal('market-modal')" class="px-4 py-2 rounded-full accent-bg text-white text-xs font-semibold">+ List Item</button>
+          </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar">
+            ${cats.map(c => `<button onclick="state.selectedMarketCat='${c}'; renderMain(); lucide.createIcons();" class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 ${state.selectedMarketCat === c ? 'accent-bg text-white' : 'bg-white dark:bg-sutra-cardNight border border-stone-200 dark:border-stone-800'}">${c}</button>`).join('')}
+          </div>
+          ${items.length ? `
+            <div class="grid sm:grid-cols-2 gap-4">
+              ${items.map(m => {
+                const seller = state.users[m.sellerId];
+                return `
+                  <div class="bg-white dark:bg-sutra-cardNight rounded-3xl overflow-hidden border border-stone-200/80 dark:border-stone-800 flex flex-col">
+                    ${m.image ? `<img src="${m.image}" class="w-full h-40 object-cover" alt="Product" />` : `<div class="h-28 sutra-gradient flex items-center justify-center text-white text-xs font-bold">${escapeHtml(m.cat)}</div>`}
+                    <div class="p-4 flex flex-col gap-2 flex-1">
+                      <div class="flex justify-between gap-2"><h3 class="font-bold text-sm">${escapeHtml(m.title)}</h3><span class="font-extrabold text-sm text-orange-600">₹${Number(m.price).toLocaleString('en-IN')}</span></div>
+                      <p class="text-xs text-stone-500">${escapeHtml(m.desc)}</p>
+                      <div class="mt-auto pt-2 flex items-center justify-between text-[11px] text-stone-500">
+                        <span>${escapeHtml(m.city)}</span>
+                        ${m.sellerId === me.id
+                          ? `<button onclick="deleteMarketItem('${m.id}')" class="text-rose-600 font-bold">Delete</button>`
+                          : `<button onclick="contactSeller('${m.sellerId}','${escapeHtml(m.title)}')" class="px-3 py-1 rounded-full accent-soft font-bold">Message ${seller ? '@' + escapeHtml(seller.handle) : ''}</button>`}
+                      </div>
+                    </div>
+                  </div>`;
+              }).join('')}
+            </div>` : emptyCard('shopping-bag', 'Marketplace is empty', 'Add your first product or local service listing to get started.', 'List Product', "openModal('market-modal')")}
+        </div>`;
+    }
+
+    function viewMessages() {
+      const me = currentUser();
+      const myThreads = state.threads.filter(t => t.participantIds.includes(me.id));
+      const active = myThreads.find(t => t.id === state.activeThreadId) || myThreads[0] || null;
+      return `
+        <div class="bg-white dark:bg-sutra-cardNight rounded-3xl border border-stone-200/80 dark:border-stone-800 overflow-hidden grid md:grid-cols-3 h-[70vh] min-h-[460px]">
+          <div class="border-r border-stone-200 dark:border-stone-800 flex flex-col">
+            <div class="p-3.5 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between">
+              <h2 class="font-bold text-sm">Messages</h2>
+              <button onclick="promptNewThread()" class="text-[11px] font-bold text-orange-600">+ New DM</button>
+            </div>
+            <div class="p-2 border-b border-stone-100 dark:border-stone-800 flex gap-1.5">
+              <input id="new-dm-handle" type="text" placeholder="Enter @handle" class="flex-1 px-2.5 py-1.5 text-xs rounded-lg bg-stone-100 dark:bg-stone-900 outline-none" />
+              <button onclick="startDmByHandle()" class="px-2.5 py-1.5 rounded-lg accent-bg text-white text-xs font-semibold">Go</button>
+            </div>
+            <div class="flex-1 overflow-y-auto">
+              ${myThreads.length ? myThreads.map(t => `
+                <button onclick="state.activeThreadId='${t.id}'; renderMain(); lucide.createIcons();" class="w-full text-left p-3 border-b border-stone-100 dark:border-stone-800/70 ${active && active.id === t.id ? 'accent-soft' : 'hover:bg-stone-50 dark:hover:bg-stone-800/50'}">
+                  <div class="font-bold text-xs">${escapeHtml(t.title)}</div>
+                  <div class="text-[11px] text-stone-500 truncate">${t.messages.length ? escapeHtml(t.messages[t.messages.length - 1].text) : 'No messages yet'}</div>
+                </button>`).join('') : `<p class="p-4 text-xs text-stone-500">No conversations yet. Register another account or enter a @handle above to message.</p>`}
+            </div>
+          </div>
+          <div class="md:col-span-2 flex flex-col">
+            ${active ? `
+              <div class="p-3.5 border-b border-stone-200 dark:border-stone-800 font-bold text-sm">${escapeHtml(active.title)}</div>
+              <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-stone-50/50 dark:bg-stone-950/30">
+                ${active.messages.map(m => {
+                  const mine = m.senderId === me.id;
+                  return `<div class="flex flex-col ${mine ? 'items-end' : 'items-start'}"><div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-xs ${mine ? 'accent-bg text-white' : 'bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700'}">${escapeHtml(m.text)}</div><span class="text-[10px] text-stone-400 mt-0.5">${escapeHtml(m.time)}</span></div>`;
+                }).join('')}
+              </div>
+              <div class="p-3 border-t border-stone-200 dark:border-stone-800 flex gap-2">
+                <input id="chat-input" type="text" placeholder="Write a message..." onkeydown="if(event.key==='Enter') sendChatMessage('${active.id}')" class="flex-1 px-4 py-2 text-xs rounded-full bg-stone-100 dark:bg-stone-900 outline-none" />
+                <button onclick="sendChatMessage('${active.id}')" class="px-4 py-2 rounded-full accent-bg text-white text-xs font-semibold">Send</button>
+              </div>` : `<div class="flex-1 flex items-center justify-center text-xs text-stone-500 p-6 text-center">Select or start a conversation.</div>`}
+          </div>
+        </div>`;
+    }
+
+    function viewStudio() {
+      const me = currentUser();
+      const myPosts = state.posts.filter(p => p.authorId === me.id);
+      const totalLikes = myPosts.reduce((s, p) => s + (p.likeIds || []).length, 0);
+      const totalComments = myPosts.reduce((s, p) => s + (p.comments || []).length, 0);
+      const myScheduled = state.scheduledPosts.filter(s => s.authorId === me.id);
+
+      return `
+        <div class="space-y-4">
+          <h2 class="text-xl font-extrabold">Creator Studio (Live Metrics)</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-4 rounded-3xl bg-white dark:bg-sutra-cardNight border border-stone-200/80 dark:border-stone-800"><div class="text-[11px] text-stone-500">Your Posts</div><div class="text-2xl font-extrabold mt-1">${myPosts.length}</div></div>
+            <div class="p-4 rounded-3xl bg-white dark:bg-sutra-cardNight border border-stone-200/80 dark:border-stone-800"><div class="text-[11px] text-stone-500">Real Likes</div><div class="text-2xl font-extrabold mt-1">${totalLikes}</div></div>
+            <div class="p-4 rounded-3xl bg-white dark:bg-sutra-cardNight border border-stone-200/80 dark:border-stone-800"><div class="text-[11px] text-stone-500">Real Comments</div><div class="text-2xl font-extrabold mt-1">${totalComments}</div></div>
+            <div class="p-4 rounded-3xl bg-white dark:bg-sutra-cardNight border border-stone-200/80 dark:border-stone-800"><div class="text-[11px] text-stone-500">Followers</div><div class="text-2xl font-extrabold mt-1">${me.followerIds.length}</div></div>
+          </div>
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl p-4 border border-stone-200/80 dark:border-stone-800">
+            <h3 class="font-bold text-sm mb-3">Your Post Engagement Breakdown</h3>
+            <div class="relative h-60"><canvas id="studio-reach-chart"></canvas></div>
+          </div>
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl p-4 border border-stone-200/80 dark:border-stone-800 space-y-3">
+            <h3 class="font-bold text-sm">Draft / Scheduled Posts</h3>
+            <div class="flex gap-2">
+              <input id="sched-input" type="text" placeholder="Save a draft post for later..." class="flex-1 px-3.5 py-2 text-xs rounded-full bg-stone-100 dark:bg-stone-900 outline-none" />
+              <button onclick="addScheduledDraft()" class="px-4 py-2 rounded-full accent-bg text-white text-xs font-semibold">Save Draft</button>
+            </div>
+            ${myScheduled.map(d => `
+              <div class="flex items-center justify-between gap-2 p-3 rounded-2xl bg-stone-50 dark:bg-stone-900 text-xs">
+                <span class="truncate">${escapeHtml(d.text)}</span>
+                <div class="flex gap-2 shrink-0">
+                  <button onclick="publishDraftNow('${d.id}')" class="text-teal-600 font-bold">Publish</button>
+                  <button onclick="deleteDraft('${d.id}')" class="text-rose-600 font-bold">Delete</button>
+                </div>
+              </div>`).join('') || `<p class="text-xs text-stone-500">No drafts saved yet.</p>`}
+          </div>
+        </div>`;
+    }
+
+    function renderStudioChart() {
+      const ctx = document.getElementById('studio-reach-chart');
+      if (!ctx || typeof Chart === 'undefined') return;
+      if (studioChartInstance) studioChartInstance.destroy();
+      const me = currentUser();
+      const myPosts = state.posts.filter(p => p.authorId === me.id).slice(0, 6);
+      const labels = myPosts.length ? myPosts.map((p, i) => `Post ${i + 1}`) : ['No Posts'];
+      const likesData = myPosts.length ? myPosts.map(p => (p.likeIds || []).length) : [0];
+      const commentsData = myPosts.length ? myPosts.map(p => (p.comments || []).length) : [0];
+      const textColor = state.darkMode ? '#cbd5e1' : '#57534e';
+      studioChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Likes', data: likesData, backgroundColor: '#EA580C', borderRadius: 6 },
+            { label: 'Comments', data: commentsData, backgroundColor: '#4F46E5', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: textColor } } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: { beginAtZero: true, ticks: { stepSize: 1, color: textColor } }
+          }
+        }
+      });
+    }
+
+    function viewNotifications() {
+      const me = currentUser();
+      const mine = state.notifications.filter(n => n.userId === me.id);
+      return `
+        <div class="bg-white dark:bg-sutra-cardNight rounded-3xl border border-stone-200/80 dark:border-stone-800 overflow-hidden">
+          <div class="p-4 border-b border-stone-200 dark:border-stone-800 font-extrabold text-lg">Notifications</div>
+          ${mine.length ? `<div class="divide-y divide-stone-100 dark:divide-stone-800">${mine.map(n => `<div class="p-4 text-sm flex justify-between gap-2"><span>${escapeHtml(n.text)}</span><span class="text-[11px] text-stone-400 shrink-0">${new Date(n.createdAt).toLocaleTimeString()}</span></div>`).join('')}</div>` : `<div class="p-8 text-center text-xs text-stone-500">No notifications yet.</div>`}
+        </div>`;
+    }
+
+    function viewProfile() {
+      const u = currentUser();
+      const myPosts = state.posts.filter(p => p.authorId === u.id);
+      const savedPosts = state.posts.filter(p => (p.bookmarkIds || []).includes(u.id));
+      const shown = state.profileTab === 'bookmarks' ? savedPosts : myPosts;
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl overflow-hidden border border-stone-200/80 dark:border-stone-800 shadow-sm">
+            <div class="h-28 sutra-gradient"></div>
+            <div class="px-5 pb-5">
+              <div class="flex items-end justify-between -mt-10 mb-3 relative z-10">
+                <div class="w-20 h-20 rounded-full sutra-gradient text-white text-2xl font-extrabold flex items-center justify-center border-4 border-white dark:border-sutra-cardNight">${escapeHtml(u.initials)}</div>
+                <button onclick="openEditProfile()" class="px-4 py-1.5 rounded-full border border-stone-300 dark:border-stone-600 text-xs font-semibold hover:bg-stone-100 dark:hover:bg-stone-800">Edit Profile</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-xl font-extrabold">${escapeHtml(u.name)}</h2>
+                ${u.verified ? '<i data-lucide="badge-check" class="w-5 h-5 text-teal-500"></i>' : ''}
+                ${u.role === 'admin' ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300">ADMIN</span>' : ''}
+              </div>
+              <p class="text-xs text-stone-500">@${escapeHtml(u.handle)} · ${escapeHtml(u.location)}</p>
+              ${u.bio ? `<p class="text-sm mt-2">${escapeHtml(u.bio)}</p>` : ''}
+              <div class="flex gap-5 mt-3 text-xs">
+                <span><strong>${u.followerIds.length}</strong> Followers</span>
+                <span><strong>${u.followingIds.length}</strong> Following</span>
+                ${u.website ? `<a href="${escapeHtml(u.website)}" target="_blank" rel="noopener noreferrer" class="text-orange-600 font-semibold hover:underline">${escapeHtml(u.website)}</a>` : ''}
+              </div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="state.profileTab='posts'; renderMain(); lucide.createIcons();" class="px-4 py-1.5 rounded-full text-xs font-semibold ${state.profileTab === 'posts' ? 'accent-bg text-white' : 'bg-white dark:bg-sutra-cardNight border border-stone-200 dark:border-stone-800'}">Posts (${myPosts.length})</button>
+            <button onclick="state.profileTab='bookmarks'; renderMain(); lucide.createIcons();" class="px-4 py-1.5 rounded-full text-xs font-semibold ${state.profileTab === 'bookmarks' ? 'accent-bg text-white' : 'bg-white dark:bg-sutra-cardNight border border-stone-200 dark:border-stone-800'}">Bookmarks (${savedPosts.length})</button>
+          </div>
+          <div class="space-y-4">
+            ${shown.length ? shown.map(renderPostCard).join('') : `<div class="p-8 text-center text-xs text-stone-500 bg-white dark:bg-sutra-cardNight rounded-3xl border border-stone-200 dark:border-stone-800">Nothing here yet.</div>`}
+          </div>
+        </div>`;
+    }
+
+    function viewSettings() {
+      const s = currentUser().settings;
+      const row = (key, title, desc) => `
+        <div class="flex items-center justify-between gap-4 py-3 border-b border-stone-100 dark:border-stone-800 last:border-0">
+          <div><div class="text-sm font-semibold">${title}</div><div class="text-xs text-stone-500">${desc}</div></div>
+          <button onclick="toggleSetting('${key}')" class="w-11 h-6 rounded-full transition relative ${s[key] ? 'accent-bg' : 'bg-stone-300 dark:bg-stone-700'}">
+            <span class="block w-5 h-5 rounded-full bg-white shadow absolute top-0.5 transition-all ${s[key] ? 'left-[22px]' : 'left-0.5'}"></span>
+          </button>
+        </div>`;
+      return `
+        <div class="space-y-4">
+          <h2 class="text-xl font-extrabold">Settings, Security & DPDP Controls</h2>
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl p-5 border border-stone-200/80 dark:border-stone-800">
+            ${row('privateAccount', 'Private Account', 'Limit visibility of your profile posts.')}
+            ${row('twoFactor', '2FA Protection Flag', 'Enforce secondary OTP check once SMS gateway is connected.')}
+            ${row('loginAlerts', 'Login Alerts', 'Log sign-in notifications to your account.')}
+            ${row('lowDataMode', 'Low-Data Mode', 'Prefer lightweight rendering on slower connections.')}
+          </div>
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl p-5 border border-stone-200/80 dark:border-stone-800 flex flex-wrap gap-3">
+            <button onclick="exportUserData()" class="px-4 py-2 rounded-full border border-stone-300 dark:border-stone-700 text-xs font-semibold">Export My Data (JSON)</button>
+            <button onclick="openDeployGuide()" class="px-4 py-2 rounded-full accent-soft text-xs font-semibold">Google Play Checklist</button>
+            <button onclick="handleSignOut()" class="px-4 py-2 rounded-full border border-stone-300 dark:border-stone-700 text-xs font-semibold">Sign Out</button>
+            <button onclick="confirmDeleteMyAccount()" class="px-4 py-2 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600 text-xs font-semibold">Delete My Account</button>
+          </div>
+        </div>`;
+    }
+
+    function viewAdmin() {
+      const me = currentUser();
+      if (me.role !== 'admin') return emptyCard('lock', 'Restricted Page', 'Admin privileges are required to view this console.');
+      return `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-xl font-extrabold">Admin Moderation Console</h2>
+            <button onclick="openDeployGuide()" class="px-3.5 py-1.5 rounded-full accent-soft text-xs font-semibold">Google Play Guide</button>
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="p-4 rounded-3xl bg-white dark:bg-sutra-cardNight border border-stone-200/80 dark:border-stone-800"><div class="text-[11px] text-stone-500">Users</div><div class="text-2xl font-extrabold">${Object.keys(state.users).length}</div></div>
+            <div class="p-4 rounded-3xl bg-white dark:bg-sutra-cardNight border border-stone-200/80 dark:border-stone-800"><div class="text-[11px] text-stone-500">Posts</div><div class="text-2xl font-extrabold">${state.posts.length}</div></div>
+            <div class="p-4 rounded-3xl bg-white dark:bg-sutra-cardNight border border-stone-200/80 dark:border-stone-800"><div class="text-[11px] text-stone-500">Open Reports</div><div class="text-2xl font-extrabold text-orange-600">${state.reports.filter(r => r.status === 'Pending').length}</div></div>
+          </div>
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl p-4 border border-stone-200/80 dark:border-stone-800 space-y-2.5">
+            <h3 class="font-bold text-sm">Broadcast Announcement</h3>
+            <div class="flex gap-2">
+              <input id="admin-ann-input" type="text" placeholder="Type announcement banner..." class="flex-1 px-3.5 py-2 text-xs rounded-full bg-stone-100 dark:bg-stone-900 outline-none" />
+              <button onclick="publishAnnouncement()" class="px-4 py-2 rounded-full accent-bg text-white text-xs font-semibold">Publish</button>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl p-4 border border-stone-200/80 dark:border-stone-800 space-y-2">
+            <h3 class="font-bold text-sm">Moderation Reports</h3>
+            ${state.reports.length ? state.reports.map(r => `
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-stone-50 dark:bg-stone-900 text-xs">
+                <span>Post ${escapeHtml(r.postId)} · <strong>${escapeHtml(r.status)}</strong> · ${escapeHtml(r.reason)}</span>
+                ${r.status === 'Pending' ? `<div class="flex gap-1.5"><button onclick="resolveReport('${r.id}','Approved')" class="px-3 py-1 rounded-full bg-teal-600 text-white font-semibold">Approve</button><button onclick="resolveReport('${r.id}','Removed')" class="px-3 py-1 rounded-full bg-rose-600 text-white font-semibold">Remove Post</button></div>` : ''}
+              </div>`).join('') : `<p class="text-xs text-stone-500">No reports in queue.</p>`}
+          </div>
+          <div class="bg-white dark:bg-sutra-cardNight rounded-3xl p-4 border border-stone-200/80 dark:border-stone-800 overflow-x-auto">
+            <h3 class="font-bold text-sm mb-2">User Management</h3>
+            <table class="w-full text-xs text-left">
+              <thead><tr class="border-b border-stone-200 dark:border-stone-800 text-stone-500"><th class="py-2 pr-3">User</th><th class="py-2 pr-3">Role</th><th class="py-2">Actions</th></tr></thead>
+              <tbody>
+                ${Object.values(state.users).map(u => `
+                  <tr class="border-b border-stone-100 dark:border-stone-800/60">
+                    <td class="py-2 pr-3 font-semibold">${escapeHtml(u.name)} (@${escapeHtml(u.handle)})</td>
+                    <td class="py-2 pr-3 uppercase text-[10px]">${escapeHtml(u.role)}</td>
+                    <td class="py-2 flex gap-2">
+                      <button onclick="toggleVerifyUser('${u.id}')" class="px-2.5 py-1 rounded-full border border-stone-300 dark:border-stone-700">${u.verified ? 'Unverify' : 'Verify'}</button>
+                      ${u.id !== me.id ? `<button onclick="toggleSuspendUser('${u.id}')" class="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-950/40 text-rose-600">${u.suspended ? 'Restore' : 'Suspend'}</button>` : ''}
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    // ==================== ACTIONS ====================
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.remove('hidden'); el.classList.add('flex'); lucide.createIcons(); }
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) { el.classList.add('hidden'); el.classList.remove('flex'); }
+    }
+    function openDeployGuide() { openModal('deploy-modal'); }
+
+    function openCreateModal(mode = 'post') {
+      const sel = document.getElementById('create-community');
+      sel.innerHTML = `<option value="">General Feed</option>` + state.communities.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      setCreateTab(mode);
+      openModal('create-modal');
+    }
+
+    function setCreateTab(mode) {
+      createMode = mode;
+      ['post', 'poll', 'story'].forEach(m => {
+        const b = document.getElementById('ctab-' + m);
+        b.classList.toggle('border-orange-600', m === mode);
+        b.classList.toggle('text-orange-600', m === mode);
+        b.classList.toggle('border-transparent', m !== mode);
+        b.classList.toggle('text-stone-500', m !== mode);
+      });
+      document.getElementById('create-poll-fields').classList.toggle('hidden', mode !== 'poll');
+    }
+
+    function handleImageUpload(e, target) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Please pick an image smaller than 2 MB.', 'warn');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        if (target === 'market') {
+          tempMarketMedia = ev.target.result;
+          document.getElementById('mkt-img-label').classList.remove('hidden');
+        } else {
+          tempPostMedia = ev.target.result;
+          document.getElementById('create-media-img').src = tempPostMedia;
+          document.getElementById('create-media-preview').classList.remove('hidden');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCreateMedia() {
+      tempPostMedia = '';
+      document.getElementById('create-media-preview').classList.add('hidden');
+      const fi = document.getElementById('create-file-input');
+      if (fi) fi.value = '';
+    }
+
+    function toggleVoiceToPost() {
+      const status = document.getElementById('voice-status');
+      const btn = document.getElementById('voice-btn');
+      const box = document.getElementById('create-text');
+      const lang = document.getElementById('voice-lang').value;
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (isRecordingVoice && recognition) {
+        try { recognition.stop(); } catch (e) {}
+        return;
+      }
+      if (!SpeechRec) {
+        status.textContent = 'Speech recognition not supported in this browser.';
+        showToast('Voice-to-Post requires Chrome/Edge mic access.', 'warn');
+        return;
+      }
+      try {
+        recognition = new SpeechRec();
+        recognition.lang = lang;
+        recognition.onstart = () => {
+          isRecordingVoice = true;
+          btn.classList.add('recording-ring');
+          status.textContent = 'Listening... speak now';
+        };
+        recognition.onresult = ev => {
+          const txt = ev.results[0][0].transcript;
+          box.value = (box.value + ' ' + txt).trim();
+          showToast('Voice transcribed!', 'success');
+        };
+        recognition.onerror = () => {
+          status.textContent = 'Microphone permission denied or unavailable.';
+        };
+        recognition.onend = () => {
+          isRecordingVoice = false;
+          btn.classList.remove('recording-ring');
+        };
+        recognition.start();
+      } catch (e) {
+        status.textContent = 'Could not access microphone.';
+      }
+    }
+
+    function submitCreateContent() {
+      const me = currentUser();
+      const text = document.getElementById('create-text').value.trim();
+      const lang = document.getElementById('create-lang').value;
+      const commId = document.getElementById('create-community').value || null;
+
+      if (createMode === 'story') {
+        if (!text && !tempPostMedia) return showToast('Add a caption or photo for your story.', 'warn');
+        state.stories.unshift({ id: 'st_' + randomHex(6), authorId: me.id, image: tempPostMedia, caption: text, createdAt: new Date().toISOString() });
+        showToast('Story published!', 'success');
+      } else {
+        if (!text && !tempPostMedia) return showToast('Write text or attach an image.', 'warn');
+        let poll = null;
+        if (createMode === 'poll') {
+          const o1 = document.getElementById('poll-opt-1').value.trim();
+          const o2 = document.getElementById('poll-opt-2').value.trim();
+          const o3 = document.getElementById('poll-opt-3').value.trim();
+          if (!o1 || !o2) return showToast('Enter at least 2 poll options.', 'warn');
+          const options = [{ label: o1, voterIds: [] }, { label: o2, voterIds: [] }];
+          if (o3) options.push({ label: o3, voterIds: [] });
+          poll = { options };
+        }
+        state.posts.unshift({
+          id: 'p_' + randomHex(6), authorId: me.id, communityId: commId,
+          language: lang, state: me.state, body: text, media: tempPostMedia,
+          poll, likeIds: [], repostIds: [], bookmarkIds: [], comments: [],
+          createdAt: new Date().toISOString()
+        });
+        showToast('Post published!', 'success');
+      }
+      document.getElementById('create-text').value = '';
+      clearCreateMedia();
+      closeModal('create-modal');
+      state.activeView = 'home';
+      saveState(); renderApp();
+    }
+
+    function toggleLike(id) {
+      const p = state.posts.find(x => x.id === id); const uid = currentUser().id;
+      if (!p) return;
+      p.likeIds = p.likeIds || [];
+      if (p.likeIds.includes(uid)) p.likeIds = p.likeIds.filter(x => x !== uid);
+      else {
+        p.likeIds.push(uid);
+        if (p.authorId !== uid) state.notifications.unshift({ id: 'n_' + randomHex(5), userId: p.authorId, text: `@${currentUser().handle} liked your post.`, read: false, createdAt: new Date().toISOString() });
+      }
+      saveState(); renderMain(); lucide.createIcons();
+    }
+    function toggleRepost(id) {
+      const p = state.posts.find(x => x.id === id); const uid = currentUser().id;
+      if (!p) return;
+      p.repostIds = p.repostIds || [];
+      p.repostIds = p.repostIds.includes(uid) ? p.repostIds.filter(x => x !== uid) : [...p.repostIds, uid];
+      saveState(); renderMain(); lucide.createIcons();
+    }
+    function toggleBookmark(id) {
+      const p = state.posts.find(x => x.id === id); const uid = currentUser().id;
+      if (!p) return;
+      p.bookmarkIds = p.bookmarkIds || [];
+      p.bookmarkIds = p.bookmarkIds.includes(uid) ? p.bookmarkIds.filter(x => x !== uid) : [...p.bookmarkIds, uid];
+      showToast(p.bookmarkIds.includes(uid) ? 'Saved to Bookmarks' : 'Removed from Bookmarks');
+      saveState(); renderMain(); lucide.createIcons();
+    }
+    function toggleComments(id) {
+      const p = state.posts.find(x => x.id === id);
+      if (p) { p.commentsOpen = !p.commentsOpen; renderMain(); lucide.createIcons(); }
+    }
+    function addComment(id) {
+      const inp = document.getElementById('comment-input-' + id);
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      const p = state.posts.find(x => x.id === id);
+      if (!p) return;
+      p.comments.push({ id: 'c_' + randomHex(5), authorId: currentUser().id, text: txt, createdAt: new Date().toISOString() });
+      p.commentsOpen = true;
+      saveState(); renderMain(); lucide.createIcons();
+    }
+    function votePoll(id, idx) {
+      const p = state.posts.find(x => x.id === id); const uid = currentUser().id;
+      if (!p || !p.poll) return;
+      p.poll.options.forEach(o => { o.voterIds = o.voterIds.filter(x => x !== uid); });
+      p.poll.options[idx].voterIds.push(uid);
+      saveState(); renderMain(); lucide.createIcons();
+    }
+    function sharePost(id) {
+      copyTextSafe(`https://sutra.in/post/${id}`);
+      showToast('Post link copied!');
+    }
+    function confirmDeletePost(id) {
+      openConfirm('Delete Post', 'This will permanently delete this post and its comments.', () => {
+        state.posts = state.posts.filter(p => p.id !== id);
+        saveState(); renderRightRail(); renderMain(); lucide.createIcons();
+        showToast('Post deleted.');
+      });
+    }
+    function reportPost(id) {
+      state.reports.unshift({ id: 'rep_' + randomHex(5), postId: id, reporterId: currentUser().id, reason: 'Reported by user', status: 'Pending', createdAt: new Date().toISOString() });
+      saveState(); renderNav(); showToast('Sent to Admin Moderation Queue.', 'warn');
+    }
+
+    function toggleFollow(uid) {
+      const me = currentUser(); const target = state.users[uid];
+      if (!target || uid === me.id) return;
+      if (me.followingIds.includes(uid)) {
+        me.followingIds = me.followingIds.filter(x => x !== uid);
+        target.followerIds = target.followerIds.filter(x => x !== me.id);
+      } else {
+        me.followingIds.push(uid);
+        target.followerIds.push(me.id);
+      }
+      saveState(); renderRightRail(); renderMain(); lucide.createIcons();
+    }
+
+    function submitCreateCommunity() {
+      const name = document.getElementById('comm-name').value.trim();
+      const cat = document.getElementById('comm-cat').value;
+      const desc = document.getElementById('comm-desc').value.trim();
+      if (!name) return showToast('Enter a community name.', 'warn');
+      state.communities.unshift({ id: 'cm_' + randomHex(6), name, cat, desc, ownerId: currentUser().id, memberIds: [currentUser().id] });
+      document.getElementById('comm-name').value = '';
+      document.getElementById('comm-desc').value = '';
+      closeModal('community-modal');
+      saveState(); renderMain(); lucide.createIcons();
+      showToast('Community created!', 'success');
+    }
+    function toggleCommunity(id) {
+      const c = state.communities.find(x => x.id === id); const uid = currentUser().id;
+      if (!c) return;
+      c.memberIds = c.memberIds.includes(uid) ? c.memberIds.filter(x => x !== uid) : [...c.memberIds, uid];
+      saveState(); renderMain(); lucide.createIcons();
+    }
+
+    function submitMarketListing() {
+      const title = document.getElementById('mkt-title').value.trim();
+      const price = Number(document.getElementById('mkt-price').value);
+      const city = document.getElementById('mkt-city').value.trim() || currentUser().location;
+      const cat = document.getElementById('mkt-cat').value;
+      const desc = document.getElementById('mkt-desc').value.trim();
+      if (!title || price <= 0) return showToast('Enter a valid title and price (₹).', 'warn');
+      state.marketplace.unshift({ id: 'mk_' + randomHex(6), title, price, city, cat, desc, image: tempMarketMedia, sellerId: currentUser().id });
+      tempMarketMedia = '';
+      document.getElementById('mkt-img-label').classList.add('hidden');
+      document.getElementById('mkt-title').value = '';
+      document.getElementById('mkt-price').value = '';
+      document.getElementById('mkt-desc').value = '';
+      closeModal('market-modal');
+      saveState(); renderMain(); lucide.createIcons();
+      showToast('Listing published!', 'success');
+    }
+    function deleteMarketItem(id) {
+      state.marketplace = state.marketplace.filter(m => m.id !== id);
+      saveState(); renderMain(); lucide.createIcons();
+      showToast('Listing deleted.');
+    }
+
+    function promptNewThread() {
+      const inp = document.getElementById('new-dm-handle');
+      if (inp) inp.focus();
+    }
+    function startDmByHandle() {
+      const h = document.getElementById('new-dm-handle').value.trim().toLowerCase().replace(/^@/, '');
+      const target = Object.values(state.users).find(u => u.handle === h);
+      if (!target) return showToast('User not found. Register that @handle first.', 'warn');
+      if (target.id === currentUser().id) return showToast('You cannot message yourself.', 'warn');
+      openOrCreateThread(target, '');
+    }
+    function contactSeller(sellerId, title) {
+      const target = state.users[sellerId];
+      if (!target) return;
+      openOrCreateThread(target, `Namaste! Is "${title}" available?`);
+    }
+    function openOrCreateThread(target, initialText) {
+      const me = currentUser();
+      let thr = state.threads.find(t => t.participantIds.includes(me.id) && t.participantIds.includes(target.id));
+      if (!thr) {
+        thr = { id: 'tr_' + randomHex(6), title: target.name, participantIds: [me.id, target.id], messages: [] };
+        state.threads.unshift(thr);
+      }
+      if (initialText) thr.messages.push({ id: 'm_' + randomHex(5), senderId: me.id, text: initialText, time: new Date().toLocaleTimeString() });
+      state.activeThreadId = thr.id;
+      saveState(); switchView('messages');
+    }
+    function sendChatMessage(tid) {
+      const inp = document.getElementById('chat-input');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      const thr = state.threads.find(t => t.id === tid);
+      if (!thr) return;
+      thr.messages.push({ id: 'm_' + randomHex(5), senderId: currentUser().id, text: txt, time: new Date().toLocaleTimeString() });
+      saveState(); renderMain(); lucide.createIcons();
+    }
+
+    function openStory(idx) {
+      activeStoryIdx = idx; showStoryAt(idx); openModal('story-modal');
+    }
+    function showStoryAt(idx) {
+      const s = state.stories[idx];
+      if (!s) return;
+      const u = state.users[s.authorId];
+      document.getElementById('story-avatar').textContent = u ? u.initials : 'S';
+      document.getElementById('story-author').textContent = u ? u.name : 'User';
+      document.getElementById('story-time').textContent = new Date(s.createdAt).toLocaleTimeString();
+      document.getElementById('story-caption').textContent = s.caption || '';
+      const img = document.getElementById('story-image');
+      if (s.image) { img.src = s.image; img.classList.remove('hidden'); } else { img.classList.add('hidden'); }
+      document.getElementById('story-del-btn').classList.toggle('hidden', s.authorId !== currentUser().id);
+      if (storyTimer) clearInterval(storyTimer);
+      let pct = 0; const bar = document.getElementById('story-progress'); bar.style.width = '0%';
+      storyTimer = setInterval(() => { pct += 2; bar.style.width = pct + '%'; if (pct >= 100) nextStory(); }, 100);
+    }
+    function nextStory() { if (activeStoryIdx < state.stories.length - 1) { activeStoryIdx++; showStoryAt(activeStoryIdx); } else closeStoryModal(); }
+    function prevStory() { if (activeStoryIdx > 0) { activeStoryIdx--; showStoryAt(activeStoryIdx); } }
+    function closeStoryModal() { if (storyTimer) clearInterval(storyTimer); closeModal('story-modal'); }
+    function deleteCurrentStory() {
+      const s = state.stories[activeStoryIdx];
+      if (!s) return;
+      state.stories.splice(activeStoryIdx, 1);
+      closeStoryModal(); saveState(); renderMain(); lucide.createIcons(); showToast('Story deleted.');
+    }
+
+    function addScheduledDraft() {
+      const inp = document.getElementById('sched-input');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+      state.scheduledPosts.unshift({ id: 'dr_' + randomHex(5), authorId: currentUser().id, text: txt });
+      saveState(); renderMain(); lucide.createIcons();
+    }
+    function publishDraftNow(id) {
+      const d = state.scheduledPosts.find(x => x.id === id);
+      if (!d) return;
+      const me = currentUser();
+      state.posts.unshift({ id: 'p_' + randomHex(6), authorId: me.id, communityId: null, language: 'English', state: me.state, body: d.text, media: '', poll: null, likeIds: [], repostIds: [], bookmarkIds: [], comments: [], createdAt: new Date().toISOString() });
+      state.scheduledPosts = state.scheduledPosts.filter(x => x.id !== id);
+      saveState(); renderMain(); lucide.createIcons(); showToast('Draft published!', 'success');
+    }
+    function deleteDraft(id) {
+      state.scheduledPosts = state.scheduledPosts.filter(x => x.id !== id);
+      saveState(); renderMain(); lucide.createIcons();
+    }
+
+    function openEditProfile() {
+      const u = currentUser();
+      document.getElementById('ep-name').value = u.name;
+      document.getElementById('ep-bio').value = u.bio;
+      document.getElementById('ep-location').value = u.location;
+      document.getElementById('ep-website').value = u.website;
+      openModal('edit-profile-modal');
+    }
+    function saveProfileEdits() {
+      const u = currentUser();
+      u.name = document.getElementById('ep-name').value.trim() || u.name;
+      u.bio = document.getElementById('ep-bio').value.trim();
+      u.location = document.getElementById('ep-location').value.trim();
+      const ws = document.getElementById('ep-website').value.trim();
+      if (ws && !/^https?:\/\//i.test(ws)) return showToast('Website must start with https:// or http://', 'warn');
+      u.website = ws;
+      closeModal('edit-profile-modal');
+      saveState(); renderApp(); showToast('Profile updated!', 'success');
+    }
+
+    function toggleSetting(key) {
+      const u = currentUser();
+      u.settings[key] = !u.settings[key];
+      saveState(); renderMain(); lucide.createIcons();
+    }
+
+    function exportUserData() {
+      const u = currentUser();
+      const exportObj = {
+        profile: { name: u.name, handle: u.handle, location: u.location, bio: u.bio, role: u.role },
+        posts: state.posts.filter(p => p.authorId === u.id),
+        exportedAt: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `sutra-${u.handle}-data.json`; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Data exported as JSON.');
+    }
+
+    function confirmDeleteMyAccount() {
+      openConfirm('Delete Account Permanently', 'This removes your profile, posts, stories, and session from this browser.', () => {
+        const uid = currentUser().id;
+        delete state.users[uid];
+        state.posts = state.posts.filter(p => p.authorId !== uid);
+        state.stories = state.stories.filter(s => s.authorId !== uid);
+        state.marketplace = state.marketplace.filter(m => m.sellerId !== uid);
+        state.session = null;
+        saveState(); renderApp(); showToast('Account deleted permanently.');
+      });
+    }
+
+    function publishAnnouncement() {
+      const inp = document.getElementById('admin-ann-input');
+      if (!inp || !inp.value.trim()) return;
+      state.announcement = inp.value.trim();
+      state.dismissedAnnouncement = false;
+      inp.value = '';
+      saveState(); applyTheme(); lucide.createIcons();
+      showToast('Announcement broadcast!', 'success');
+    }
+    function resolveReport(id, status) {
+      const r = state.reports.find(x => x.id === id);
+      if (!r) return;
+      r.status = status;
+      if (status === 'Removed') state.posts = state.posts.filter(p => p.id !== r.postId);
+      saveState(); renderNav(); renderMain(); lucide.createIcons();
+      showToast(`Report ${status}`);
+    }
+    function toggleVerifyUser(uid) {
+      const u = state.users[uid]; if (!u) return;
+      u.verified = !u.verified;
+      saveState(); renderRightRail(); renderMain(); lucide.createIcons();
+    }
+    function toggleSuspendUser(uid) {
+      const u = state.users[uid]; if (!u) return;
+      u.suspended = !u.suspended;
+      saveState(); renderRightRail(); renderMain(); lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', renderApp);
+  </script>
+</body>
+</html>

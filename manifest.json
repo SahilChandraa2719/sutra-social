@@ -1,0 +1,9 @@
+{
+  "name": "Sutra — India's Social Network",
+  "short_name": "Sutra",
+  "description": "Proudly Made in India social platform across Indian languages and communities.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF9F5",
+  "theme_color": "#EA580C"
+}

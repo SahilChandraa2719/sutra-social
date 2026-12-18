@@ -1,0 +1,8 @@
+{
+  "appId": "in.sutra.app",
+  "appName": "Sutra",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
